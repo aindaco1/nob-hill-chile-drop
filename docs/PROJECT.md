@@ -53,7 +53,7 @@ The entry and owner-edit forms offer only 1–8 in a native group-size dropdown.
 - The matching red chile cursor is limited to fine mouse pointers. Native cursor behavior remains for inputs, keyboard/touch use, reduced motion and forced colors.
 - No top announcement bar; drawing rules are linked in the footer. Alcohol sales and hours are prominent in the Hot Spot section.
 - [The Chile](../chile.html) at `/chile/` pairs the old Chile with the sketch for the new one, due for New Year's Eve 2026. The four dated photos show construction. The captioned courtyard clip shows the crowd waiting at Hotel Zazz before an earlier drop.
-- [Partners](../partners.html) at `/partners/` is in the desktop and mobile menus. Each partner's logo and name form one link. The grid becomes a list on phones.
+- [Partners](../partners.html) at `/partners/` is linked in the shared footer alongside the rules and privacy pages. Each partner's logo and name form one link. The grid becomes a list on phones.
 - The separate homepage film stays hidden until an approved `film.youtube_id` is set. The YouTube player loads only after a click.
 - `preview: false` allows crawling and indexing of public event, Chile, partners, rules and privacy pages. Entry management, admin, passes and check-in remain `private_page: true` with noindex and are excluded from the sitemap. Noindex is not access control.
 

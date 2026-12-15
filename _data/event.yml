@@ -19,8 +19,15 @@ navigation:
     url: /#watch
   - label: Getting here
     url: /#visit
+footer_navigation:
   - label: Partners
     url: /partners/
+  - label: Drawing rules
+    url: /drawing-rules/
+  - label: Hot Spot rules
+    url: /hot-spot-rules/
+  - label: Privacy
+    url: /privacy/
 partners:
   - name: Hotel Zazz
     url: https://www.hotelzazz.com/

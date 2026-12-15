@@ -466,9 +466,11 @@ test('Partners is keyboard accessible and each named link includes a working loc
   await page.setViewportSize({width:320,height:568});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('./');
-  await page.getByRole('button',{name:'Open menu'}).press('Enter');
-  await page.getByRole('link',{name:'Partners'}).press('Enter');
+  await expect(page.locator('header a[href$="/partners/"]')).toHaveCount(0);
+  const footerLink=page.getByRole('contentinfo').getByRole('link',{name:'Partners'});
+  await footerLink.press('Enter');
   await expect(page).toHaveURL(/\/partners\/$/);
+  await expect(footerLink).toHaveAttribute('aria-current','page');
   const {partners}=parse(readFileSync('_data/event.yml','utf8'));
   const links=page.getByRole('main').getByRole('link');
   await expect(links).toHaveCount(partners.length);
