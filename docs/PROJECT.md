@@ -52,8 +52,9 @@ The entry and owner-edit forms offer only 1–8 in a native group-size dropdown.
 - The homepage header/hero and Questions/footer also reuse the photographic chile as a faint falling backdrop, with the stem kept at the top. Six staggered tracks on desktop (three on phones) move straight down over 24–35 seconds. Header opacity is 10%; other sections are 14%. The existing hero control and new stream/footer controls share pause state. Each background pauses independently when offscreen or the document is hidden; reduced motion and no JavaScript show still chiles, and forced colors hides them. The Hot Spot uses a plain dark background.
 - The matching red chile cursor is limited to fine mouse pointers. Native cursor behavior remains for inputs, keyboard/touch use, reduced motion and forced colors.
 - No top announcement bar; drawing rules are linked in the footer. Alcohol sales and hours are prominent in the Hot Spot section.
-- Footage is conditional on an approved `film.youtube_id`; the empty section stays hidden. The YouTube player loads only after a click.
-- `preview: false` allows crawling and indexing of public event/rules/privacy pages. Entry management, admin, passes and check-in remain `private_page: true` with noindex and are excluded from the sitemap. Noindex is not access control.
+- [The Chile](../chile.html) at `/chile/` pairs the old Chile with the sketch for the new one, due for New Year's Eve 2026. The four dated photos show construction. The captioned courtyard clip shows the crowd waiting at Hotel Zazz before an earlier drop.
+- The separate homepage film stays hidden until an approved `film.youtube_id` is set. The YouTube player loads only after a click.
+- `preview: false` allows crawling and indexing of public event, Chile, rules and privacy pages. Entry management, admin, passes and check-in remain `private_page: true` with noindex and are excluded from the sitemap. Noindex is not access control.
 
 Visual reference: [event Instagram](https://www.instagram.com/nobhillchiledrop/). Information-structure reference: [One Times Square](https://onetimessquare.com/nye-ball). These references do not establish this event's schedule or grant rights to reuse their media.
 
@@ -93,7 +94,7 @@ On November 7, the organizer deferred the items below until later. Keep the curr
 | Registration close/drawing announcement | Organizer-selected dates and public wording; manual controls already exist |
 | Arrival and admission fulfillment | Check-in location and final door staffing; QR passes, together-only group arrival, restricted volunteer check-in and organizer-set cutoff are deployed; see [Check-in](CHECK_IN.md) |
 | Visitor logistics | Approved public viewing map, parking, street closures/access, accessible routes/restrooms and bag rules |
-| Approved footage | A usable video and confirmed permission; no placeholder footage is presented as real |
+| Homepage film | A separate approved YouTube video would be needed to enable the optional homepage player |
 | Final visitor logistics | Approved information remains pending; domain cutover and public SEO indexing were authorized November 17 |
 | Waitlist | Volunteers may admit whole waitlisted groups at the door after the reservation cutoff when space permits; no automatic promotion, cancellation/reallocation or second drawing workflow |
 | Data retention | Organizer-approved retention/deletion schedule; there is no automatic campaign-wide purge |

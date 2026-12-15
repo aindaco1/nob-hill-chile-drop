@@ -82,7 +82,7 @@ import { countdown } from './countdown.js';
     finally { cursorLoading = false; }
   };
   document.addEventListener('pointermove', event => {
-    if (!cursor || !cursorMode.matches || event.pointerType !== 'mouse' || event.target.closest('input,textarea,select,[contenteditable],iframe')) {
+    if (!cursor || !cursorMode.matches || event.pointerType !== 'mouse' || event.target.closest('input,textarea,select,[contenteditable],iframe,video,a > img')) {
       hideCursor(); return;
     }
     cursorPosition.style.transform = `translate3d(${event.clientX - 3}px,${event.clientY - 41}px,0)`;

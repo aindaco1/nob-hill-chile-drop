@@ -3,6 +3,7 @@ import { test,expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { waitForStableRendering,applyTextScale } from '../../shared/dust-wave-platform/packages/test-core/src/rendering.js';
 const entryFormVersion='group-location-2026-11-04';
+const publicPages=['./','chile/','drawing-rules/','hot-spot-rules/','privacy/'];
 const location={city:'Albuquerque',stateProvince:'NM',country:'USA'};
 async function fillLocation(page){for(const [name,value] of Object.entries(location))await page.locator(`[name=${name}]`).fill(value);}
 const api='https://nob-hill-chile-drop-api.jogo.workers.dev';
@@ -420,10 +421,48 @@ test('server-rendered share metadata uses the live PNG while the shared browser 
   await page.clock.fastForward(1000);await expect(page.locator('[data-time=seconds]')).toHaveText('04');
 });
 
+test('the Chile page works from the mobile menu and its captioned clip waits for playback',async({page,request})=>{
+  await mock(page);
+  await page.setViewportSize({width:320,height:568});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('./');
+  await page.getByRole('button',{name:'Open menu'}).click();
+  await page.getByRole('link',{name:'The Chile',exact:true}).press('Enter');
+  await expect(page).toHaveURL(/\/chile\/$/);
+  const images=page.locator('article img');
+  await expect(images).toHaveCount(7);
+  for(const image of await images.all()){
+    await image.scrollIntoViewIfNeeded();
+    await image.evaluate(img=>img.decode());
+  }
+  const video=page.locator('video');
+  await page.getByRole('link',{name:'Watch the video'}).press('Enter');
+  await expect(video).toBeFocused();
+  await expect(video).toBeInViewport({ratio:0.99});
+  await expect(video).toHaveJSProperty('paused',true);
+  await expect(video).toHaveJSProperty('controls',true);
+  const probe=await request.get(await video.getAttribute('src'),{headers:{Range:'bytes=0-1'}});
+  expect(probe.status()).toBe(206);
+  expect((await probe.body()).length).toBe(2);
+  await expect.poll(()=>video.evaluate(v=>v.textTracks[0]?.cues?.length)).toBeGreaterThan(0);
+  // Some Linux Chromium builds omit H.264/AAC.
+  if(await video.evaluate(v=>v.canPlayType('video/mp4; codecs="avc1.64001f, mp4a.40.2"'))){
+    await video.evaluate(async v=>{v.muted=true;await v.play();v.currentTime=12.5;});
+    await expect.poll(()=>video.evaluate(v=>v.textTracks[0].activeCues?.[0]?.startTime)).toBeGreaterThan(10);
+    await video.evaluate(v=>v.pause());
+  }
+  await applyTextScale(page);
+  for(const width of [320,375,768,1440]){
+    await page.setViewportSize({width,height:width===320?568:667});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
+      [...document.querySelectorAll('figcaption')].every(el=>el.scrollWidth<=el.clientWidth))).toBe(true);
+  }
+});
+
 test('search metadata is specific to each page and event markup describes public viewing without promising admission',async({page,request})=>{
   await mock(page);
   const titles=new Set(),descriptions=new Set();
-  for(const path of ['./','drawing-rules/','hot-spot-rules/','privacy/']){
+  for(const path of publicPages){
     await page.goto(path);
     const title=await page.title(),description=await page.locator('meta[name="description"]').getAttribute('content');
     expect(title).toContain('Nob Hill Chile Drop');expect(description.length).toBeGreaterThan(40);
@@ -431,11 +470,11 @@ test('search metadata is specific to each page and event markup describes public
     await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute('content',title);
     await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content',description);
     await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute('content',description);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',`https://chiledrop.com/${path==='./'?'':path}`);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',new URL(path,'https://chiledrop.com/').href);
     titles.add(title);descriptions.add(description);
     if(path!=='./')await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
   }
-  expect(titles.size).toBe(4);expect(descriptions.size).toBe(4);
+  expect(titles.size).toBe(publicPages.length);expect(descriptions.size).toBe(publicPages.length);
   // Parse the initial HTML, so search engines do not need JavaScript or a working API.
   const html=await (await request.get('./')).text();
   const event=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
@@ -456,9 +495,9 @@ test('public pages allow crawling and indexing while private pages stay noindex 
   expect(robots).not.toContain('Disallow:');expect(robots).toContain('Sitemap: https://chiledrop.com/sitemap.xml');
   const xml=await (await request.get('sitemap.xml')).text();
   const urls=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match=>match[1]).sort();
-  expect(urls).toEqual(['','drawing-rules/','hot-spot-rules/','privacy/'].map(path=>`https://chiledrop.com/${path}`).sort());
+  expect(urls).toEqual(publicPages.map(path=>new URL(path,'https://chiledrop.com/').href).sort());
   await mock(page);
-  for(const path of ['./','drawing-rules/','hot-spot-rules/','privacy/']){
+  for(const path of publicPages){
     await page.goto(path);await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
   }
   for(const path of ['admin/','entry/','pass/','check-in/']){

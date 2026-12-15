@@ -11,12 +11,29 @@ contact_email: nobhillabqmainstreet@gmail.com
 maps_url: https://www.google.com/maps/search/?api=1&query=Hotel+Zazz+Albuquerque+New+Mexico
 instagram: https://www.instagram.com/nobhillchiledrop/
 navigation:
+  - label: The Chile
+    url: /chile/
   - label: The Hot Spot
-    anchor: hot-spot
+    url: /#hot-spot
   - label: Watching the drop
-    anchor: watch
+    url: /#watch
   - label: Getting here
-    anchor: visit
+    url: /#visit
+chile:
+  intro: We're building a new one, and it'll be ready for New Year's Eve. Even the seeds are going to light up.
+  construction:
+    - date: "2026-10-14"
+      photo: bamboo
+      alt: Three pieces of bamboo tied together with twine at the tip of the Chile.
+    - date: "2026-11-26"
+      photo: driveway
+      alt: The long frame lying on the driveway with bamboo tied across its white rails.
+    - date: "2026-12-01"
+      photo: frame
+      alt: The frame standing tip up on a wooden base, taller than the roof behind it.
+    - date: "2026-12-13"
+      photo: workshop
+      alt: Sections of the white frame beside a curved stem on the workbench.
 hero:
   eyebrow: New Year's Eve in Albuquerque
   line_one: Nob Hill
