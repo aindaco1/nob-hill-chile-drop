@@ -140,6 +140,7 @@ Keep public pages crawlable and private pages `noindex`/outside the sitemap. Val
 | Change | Files/checks |
 | --- | --- |
 | Copy, hours, venue, navigation, FAQ | `_data/event.yml`; inspect rendered page and rules/hours includes |
+| Partners | Edit the ordered `partners` list in [event.yml](../_data/event.yml). Each entry needs a display `name`, an HTTPS `url` and a `logo` filename without the extension. Store the supplied logo as a metadata-free WebP in [assets/partners/](../assets/partners/). Check the link and logo on the dark background. |
 | New date/edition/venue | Also search `api/src/worker.js`, `api/src/mail.js`, `api/src/email-templates.js`, `api/src/tickets.js`, `scripts/prepare-assets.mjs`, `_config.yml`, rules, tests and docs for old values |
 | Drawing rules | Public rules/FAQ/form, Worker consent version and validation, algorithm/tests, API and Drawing guides must agree |
 | Falling photo backdrops | `_includes/falling-chiles.html`, homepage `chile_backdrops` flag, `_layouts/default.html`, `assets/css/main.scss`, existing lifecycle in `assets/js/main.js`. Keep all decorative layers non-interactive and hidden from assistive technology. Check vertical stem-up motion, synchronized pause (including stream mode), per-section visibility, reduced motion/no-JS stills and forced colors. |

@@ -1,0 +1,20 @@
+---
+layout: default
+title: Partners
+description: Meet the businesses and organizations behind the Nob Hill Chile Drop on New Year's Eve in Albuquerque.
+permalink: /partners/
+---
+<article class="partners wrap">
+  <p>Thank you to</p>
+  <h1>Our <span>{{ page.title }}</span></h1>
+  <ul role="list">
+    {% for partner in site.data.event.partners %}
+      <li>
+        <a href="{{ partner.url | escape }}" rel="external">
+          <img src="{{ '/assets/partners/' | append: partner.logo | append: '.webp' | relative_url }}" alt="">
+          <span>{{ partner.name | escape }} <span aria-hidden="true">↗</span></span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</article>

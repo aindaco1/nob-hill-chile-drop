@@ -1,9 +1,11 @@
 import { mockTurnstile } from './turnstile-mock.js';
+import { readFileSync } from 'node:fs';
+import { parse } from 'yaml';
 import { test,expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { waitForStableRendering,applyTextScale } from '../../shared/dust-wave-platform/packages/test-core/src/rendering.js';
 const entryFormVersion='group-location-2026-11-04';
-const publicPages=['./','chile/','drawing-rules/','hot-spot-rules/','privacy/'];
+const publicPages=['./','chile/','partners/','drawing-rules/','hot-spot-rules/','privacy/'];
 const location={city:'Albuquerque',stateProvince:'NM',country:'USA'};
 async function fillLocation(page){for(const [name,value] of Object.entries(location))await page.locator(`[name=${name}]`).fill(value);}
 const api='https://nob-hill-chile-drop-api.jogo.workers.dev';
@@ -456,6 +458,39 @@ test('the Chile page works from the mobile menu and its captioned clip waits for
     await page.setViewportSize({width,height:width===320?568:667});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
       [...document.querySelectorAll('figcaption')].every(el=>el.scrollWidth<=el.clientWidth))).toBe(true);
+  }
+});
+
+test('Partners is keyboard accessible and each named link includes a working local logo',async({page,baseURL})=>{
+  await mock(page);
+  await page.setViewportSize({width:320,height:568});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('./');
+  await page.getByRole('button',{name:'Open menu'}).press('Enter');
+  await page.getByRole('link',{name:'Partners'}).press('Enter');
+  await expect(page).toHaveURL(/\/partners\/$/);
+  const {partners}=parse(readFileSync('_data/event.yml','utf8'));
+  const links=page.getByRole('main').getByRole('link');
+  await expect(links).toHaveCount(partners.length);
+  const skip=page.getByRole('link',{name:'Skip to content'});
+  await skip.press('Enter');
+  for(const [i,partner] of partners.entries()){
+    await page.keyboard.press('Tab');
+    const link=links.nth(i);
+    await expect(link).toBeFocused();
+    await expect(link).toHaveAccessibleName(partner.name);
+    await expect(link).toHaveAttribute('href',partner.url);
+    const logo=link.locator('img');
+    await expect(logo).toHaveJSProperty('src',new URL(`assets/partners/${partner.logo}.webp`,baseURL).href);
+    await logo.evaluate(img=>img.decode());
+  }
+  await applyTextScale(page);
+  await expect(skip).not.toBeInViewport();
+  await skip.focus();
+  await expect(skip).toBeInViewport({ratio:1});
+  for(const width of [320,375,768,1440]){
+    await page.setViewportSize({width,height:width===320?568:667});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
 });
 

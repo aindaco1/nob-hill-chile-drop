@@ -19,6 +19,36 @@ navigation:
     url: /#watch
   - label: Getting here
     url: /#visit
+  - label: Partners
+    url: /partners/
+partners:
+  - name: Hotel Zazz
+    url: https://www.hotelzazz.com/
+    logo: hotel-zazz
+  - name: Nob Hill Main Street
+    url: https://nobhillmainstreet.org/
+    logo: nob-hill-main-street
+  - name: Visit Albuquerque
+    url: https://www.visitalbuquerque.org/
+    logo: visit-albuquerque
+  - name: ZEMA Vinyl Lounge
+    url: https://zemabar.com/
+    logo: zema
+  - name: Sopapilla Productions
+    url: https://www.sopapillaproductions.com/
+    logo: sopapilla
+  - name: Dust Wave
+    url: https://dustwave.xyz/
+    logo: dust-wave
+  - name: The 5K Chile Challenge
+    url: https://runsignup.com/Race/NM/Albuquerque/THECHILECHALLENGE5KRUNWALKANDKIDS1MILE
+    logo: chile-challenge
+  - name: Monaco Market
+    url: https://monacomrkt.com/
+    logo: monaco-market
+  - name: The Original Oasis Fruit Drinks
+    url: https://www.facebook.com/TheOriginalOasisFruitDrinks/
+    logo: oasis-fruit-drinks
 chile:
   intro: We're building a new one, and it'll be ready for New Year's Eve. Even the seeds are going to light up.
   construction:
