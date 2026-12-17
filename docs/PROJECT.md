@@ -143,7 +143,7 @@ The production checks above did **not** log in, query private entrants, send ema
 
 ## Source provenance
 
-The starting ZEMA Landing structure was taken from commit `ea02ebc8594569cdeee35a3c959c8196479ea911`. Dust Wave Platform is pinned to v0.44.0, commit `ad2be4580fc05978e7d8d05c93c3038c13e09876`; [platform.json](../platform.json) records package versions. This project does not automatically track either upstream's latest code.
+The starting ZEMA Landing structure was taken from commit `ea02ebc8594569cdeee35a3c959c8196479ea911`. The immutable Platform commit and package versions are recorded in [platform.json](../platform.json). This project does not automatically track either upstream's latest code.
 
 ## November 17 countdown share preview
 
