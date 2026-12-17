@@ -1,3 +1,4 @@
+import { auditPageMetadata } from '../../shared/dust-wave-platform/packages/test-core/src/page-metadata.js';
 import { mockTurnstile } from './turnstile-mock.js';
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
@@ -37,7 +38,9 @@ test('custom-domain pages and calendar use the canonical root without the old pr
   }
   const calendar=await request.get('event.ics');
   expect(calendar.status()).toBe(200);
-  expect((await calendar.text()).replace(/\r\n /g,'')).toContain('\r\nURL:https://chiledrop.com/\r\n');
+  const ics = await calendar.text();
+  for (const line of ics.split('\r\n')) expect(Buffer.byteLength(line)).toBeLessThanOrEqual(75);
+  expect(ics.replace(/\r\n /g,'')).toContain('\r\nURL:https://chiledrop.com/\r\n');
 });
 test('countdown sits below the header and the hero fits the first desktop and phone viewport',async({page})=>{
   await mock(page);
@@ -416,9 +419,9 @@ test('compact drawing field pairs wrap on narrow cards and enlarged text with ke
 test('server-rendered share metadata uses the live PNG while the shared browser countdown ticks',async({page,request})=>{
   const html=await (await request.get('./')).text();
   expect(html).toContain('property="og:image" content="https://nob-hill-chile-drop-api.jogo.workers.dev/share/countdown.png"');
-  expect(html).toContain('name="twitter:image" content="https://nob-hill-chile-drop-api.jogo.workers.dev/share/countdown.png"');
-  expect(html).toContain('property="og:image:type" content="image/png"');
   await mock(page);await page.clock.install({time:new Date('2026-12-30T03:55:54Z')});await page.clock.pauseAt(new Date('2026-12-30T03:55:55Z'));await page.goto('./');
+  const errors = await page.evaluate('(' + auditPageMetadata + ')(document, location.pathname, {image:{width:1200,height:630,type:"image/png"}})');
+  expect(errors).toEqual([]);
   for(const [unit,value] of Object.entries({days:'02',hours:'03',minutes:'04',seconds:'05'}))await expect(page.locator(`[data-time=${unit}]`)).toHaveText(value);
   await page.clock.fastForward(1000);await expect(page.locator('[data-time=seconds]')).toHaveText('04');
 });

@@ -28,11 +28,13 @@
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="{{ site.title | escape }}. Countdown snapshot to midnight Mountain Time, {{ site.data.event.date | escape }}. {{ site.data.event.venue | escape }}, Albuquerque.">
+  {% capture share_alt %}{{ site.title | escape }}. Countdown snapshot to midnight Mountain Time, {{ site.data.event.date | escape }}. {{ site.data.event.venue | escape }}, Albuquerque.{% endcapture %}
+  <meta property="og:image:alt" content="{{ share_alt }}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ page_title | escape }}">
   <meta name="twitter:description" content="{{ page_description | escape }}">
   <meta name="twitter:image" content="{{ share_image }}">
+  <meta name="twitter:image:alt" content="{{ share_alt }}">
   {% if page.url == '/' %}{% include event-schema.html %}{% endif %}
   <link rel="preload" href="{{ '/assets/fonts/barlow-condensed-latin-700-normal.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}?v={{ site.asset_version }}">

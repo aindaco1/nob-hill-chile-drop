@@ -1,9 +1,11 @@
 import { mockTurnstile } from './turnstile-mock.js';
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { createRequire } from 'node:module';
 import { fixture } from '../../api/test/helpers.js';
-import { applyTextScale } from '../../shared/dust-wave-platform/packages/test-core/src/rendering.js';
+import { applyTextScale, axeViolations } from '../../shared/dust-wave-platform/packages/test-core/src/rendering.js';
 
+const scriptPath = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
+const tags = ['wcag2a','wcag2aa','wcag21aa'];
 const api = 'https://nob-hill-chile-drop-api.jogo.workers.dev';
 const owner = 'owner@example.test';
 async function setup(page, holdList = null) {
@@ -42,7 +44,7 @@ test('super admin manages access through shared confirmation controls; regular a
     await expect(panel.getByLabel('New admin email')).toBeFocused();
     expect(f.DB.prepare('SELECT active FROM admin_access WHERE email=?').bind(added).first().active).toBe(1);
     expect(f.DB.prepare('SELECT COUNT(*) AS n FROM outbox').first().n).toBe(initialMail);
-    expect((await new AxeBuilder({ page }).include('[data-admin-access]').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);
+    expect(await axeViolations(page, { scriptPath, tags, selector: '[data-admin-access]' })).toEqual([]);
     for (const [width,height] of [[1280,900],[375,667],[320,568]]) {
       await page.setViewportSize({ width,height }); await panel.scrollIntoViewIfNeeded();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -56,7 +58,7 @@ test('super admin manages access through shared confirmation controls; regular a
     expect(f.DB.prepare('SELECT active FROM admin_access WHERE email=?').bind(added).first().active).toBe(1);
     await applyTextScale(page,200); await remove.click();
     expect(await dialog.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
-    expect((await new AxeBuilder({ page }).include('.dw-admin-dialog').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);
+    expect(await axeViolations(page, { scriptPath, tags, selector: '.dw-admin-dialog' })).toEqual([]);
     await page.screenshot({ path: test.info().outputPath('access-confirm-320-enlarged.png') });
     await dialog.getByRole('button', { name: 'Remove admin', exact: true }).click();
     await expect(roster).not.toContainText(added);

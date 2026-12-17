@@ -1,3 +1,4 @@
+import { escapeIcsText, foldIcsLine } from '../shared/dust-wave-platform/packages/worker-core/src/icalendar.js';
 import { build } from 'esbuild';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { parse } from 'yaml';
@@ -25,7 +26,6 @@ const config = parse(await readFile('_config.yml', 'utf8'));
 const siteUrl = `${config.url.replace(/\/$/, '')}${config.baseurl || ''}/`;
 const timestamp = date => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
 const start = new Date(event.drop_at);
-const escape = s => s.replaceAll('\\', '\\\\').replaceAll('\n', '\\n').replaceAll(',', '\\,').replaceAll(';', '\\;');
 // The calendar marks only the drop, not an invented arrival time.
-const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nob Hill Chile Drop//Event//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:nob-hill-chile-drop-2027@dustwave.xyz', 'DTSTAMP:20261028T000000Z', `DTSTART:${timestamp(start)}`, `DTEND:${timestamp(new Date(start.getTime() + 60000))}`, `SUMMARY:${escape(event.name + ' — midnight drop')}`, `LOCATION:${escape(event.venue + ', ' + event.location)}`, `DESCRIPTION:${escape(`The chile drops at midnight Mountain Time. The Hot Spot opens at ${event.access.opens_label}; alcohol sales stop at ${event.access.alcohol_ends_label} Mountain Time. Hot Spot admission requires a selected group QR or volunteer-approved waitlist admission after the reservation cutoff. Whole groups check in together.`)}`, `URL:${siteUrl}`, 'END:VEVENT', 'END:VCALENDAR'];
-await writeFile('event.ics', lines.map(line => line.match(/.{1,70}/gu).join('\r\n ')).join('\r\n') + '\r\n');
+const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nob Hill Chile Drop//Event//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:nob-hill-chile-drop-2027@dustwave.xyz', 'DTSTAMP:20261028T000000Z', `DTSTART:${timestamp(start)}`, `DTEND:${timestamp(new Date(start.getTime() + 60000))}`, `SUMMARY:${escapeIcsText(event.name + ' — midnight drop')}`, `LOCATION:${escapeIcsText(event.venue + ', ' + event.location)}`, `DESCRIPTION:${escapeIcsText(`The chile drops at midnight Mountain Time. The Hot Spot opens at ${event.access.opens_label}; alcohol sales stop at ${event.access.alcohol_ends_label} Mountain Time. Hot Spot admission requires a selected group QR or volunteer-approved waitlist admission after the reservation cutoff. Whole groups check in together.`)}`, `URL:${siteUrl}`, 'END:VEVENT', 'END:VCALENDAR'];
+await writeFile('event.ics', lines.map(foldIcsLine).join('\r\n') + '\r\n');
