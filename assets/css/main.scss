@@ -315,3 +315,18 @@ nav [aria-current=page]{color:var(--lime);text-decoration:underline}
 .security-check [data-turnstile-widget]{min-width:0;width:100%;min-height:65px}
 .security-check[data-size=compact] [data-turnstile-widget]{min-height:140px}
 .security-check__retry{justify-self:start;min-height:44px;background:transparent;color:var(--lime);border:0;padding:.25rem 0;font:inherit;text-decoration:underline}
+
+.public-share {
+  --share-surface: #182832;
+  --share-ink: #f8efac;
+  margin-top: 1rem;
+  [data-share-open] {
+    background: transparent;
+    color: inherit;
+    border: 1px solid currentColor;
+    border-radius: 2rem;
+    padding: .4rem 1.15rem;
+    font-size: 1rem;
+  }
+  [data-share-open]:hover { text-decoration: underline; }
+}

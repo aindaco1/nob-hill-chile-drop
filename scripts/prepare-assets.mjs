@@ -29,3 +29,8 @@ const start = new Date(event.drop_at);
 // The calendar marks only the drop, not an invented arrival time.
 const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nob Hill Chile Drop//Event//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:nob-hill-chile-drop-2027@dustwave.xyz', 'DTSTAMP:20261028T000000Z', `DTSTART:${timestamp(start)}`, `DTEND:${timestamp(new Date(start.getTime() + 60000))}`, `SUMMARY:${escapeIcsText(event.name + ' — midnight drop')}`, `LOCATION:${escapeIcsText(event.venue + ', ' + event.location)}`, `DESCRIPTION:${escapeIcsText(`The chile drops at midnight Mountain Time. The Hot Spot opens at ${event.access.opens_label}; alcohol sales stop at ${event.access.alcohol_ends_label} Mountain Time. Hot Spot admission requires a selected group QR or volunteer-approved waitlist admission after the reservation cutoff. Whole groups check in together.`)}`, `URL:${siteUrl}`, 'END:VEVENT', 'END:VCALENDAR'];
 await writeFile('event.ics', lines.map(foldIcsLine).join('\r\n') + '\r\n');
+
+await mkdir('assets/share', { recursive: true });
+for (const file of ['share-links-browser.js', 'share-bar-browser.js', 'share-icons.svg', 'share-bar.css']) {
+  await copyFile('shared/dust-wave-platform/packages/site-shell/src/' + file, 'assets/share/' + file);
+}

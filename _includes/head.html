@@ -39,3 +39,9 @@
   <link rel="preload" href="{{ '/assets/fonts/barlow-condensed-latin-700-normal.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}?v={{ site.asset_version }}">
 </head>
+
+{% if page.url == '/' %}
+<link rel="stylesheet" href="{{ '/assets/share/share-bar.css' | relative_url }}?v={{ site.asset_version }}">
+<script src="{{ '/assets/share/share-links-browser.js' | relative_url }}?v={{ site.asset_version }}" defer></script>
+<script src="{{ '/assets/share/share-bar-browser.js' | relative_url }}?v={{ site.asset_version }}" defer></script>
+{% endif %}
