@@ -66,3 +66,5 @@ api/src/generated/
 assets/js/qr-code.js
 assets/js/qr-reader.js
 assets/vendor-licenses/
+
+assets/share/

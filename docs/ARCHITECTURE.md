@@ -113,3 +113,7 @@ No payment/card information is collected. Fonts/art are self-hosted; the optiona
 [`api/test/helpers.js`](../api/test/helpers.js) creates an in-memory SQLite database from all numbered migrations in filename order and injects a fake clock/mail transport into `createWorker`. It emulates the D1 methods used here; it is not a remote D1 environment. Browser tests intercept API calls, so their success does not establish production persistence, email delivery or organizer authentication.
 
 Use [Development](DEVELOPMENT.md) for commands and [Operations](OPERATIONS.md) to distinguish local, CI and production verification.
+
+## Public sharing
+
+The home page shares its canonical address. Instagram prepares artwork locally and keeps a separate copy action. The asset preparation script copies Site Shell from the reviewed Platform pin.
