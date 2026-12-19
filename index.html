@@ -54,7 +54,7 @@ form_script: /assets/js/entry.js
     <figcaption><a href="{{ e.visit.map_url | escape }}" target="_blank" rel="noopener noreferrer">View larger map ↗</a><a href="https://www.openstreetmap.org/copyright" rel="external">© OpenStreetMap contributors</a></figcaption>
   </figure>
   <div class="visit__viewing" id="watch"><h3>{{ e.viewing.title }}</h3><p>{{ e.viewing.description }}</p><p class="visit__note">{{ e.visit.note }}</p>
-    <div hidden class="public-share" data-dw-share="{{ '/assets/share/share-icons.svg' | relative_url }}?v={{ site.asset_version }}" data-brand="Nob Hill Chile Drop" data-background="#182832" data-ink="#f8efac" data-src="/assets/art/social-card.png"></div>
+    <div hidden class="public-share" data-layout="center" data-accent="#ff725d" data-dw-share="{{ '/assets/share/share-icons.svg' | relative_url }}?v={{ site.asset_version }}" data-brand="Nob Hill Chile Drop" data-background="#182832" data-ink="#f8efac" data-src="/assets/art/chile-sign.svg"></div>
   </div>
 </section>
 <section class="faq section wrap has-chile-backdrop" aria-labelledby="faq-title">{% include falling-chiles.html %}<h2 id="faq-title">Questions?</h2><div>{% for item in e.faq %}<details><summary>{{ item.question }}<span aria-hidden="true">+</span></summary><p>{{ item.answer }}</p></details>{% endfor %}<a class="text-link" href="{{ '/drawing-rules/' | relative_url }}">Read the drawing rules <span aria-hidden="true">↗</span></a></div></section>
