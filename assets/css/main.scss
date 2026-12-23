@@ -188,8 +188,8 @@ h1,h2,h3,.text-link,.button{overflow-wrap:anywhere}
 .entry-card>.text-link{margin-top:.5rem}
 
 // Group passes and the restricted volunteer door surface.
-.door-page,.pass-page{max-width:960px}
-.door-page h1,.pass-page h1{font-size:clamp(2.75rem,8vw,5rem)}
+.door-page{max-width:960px}
+.door-page h1{font-size:clamp(2.75rem,8vw,5rem)}
 .door-ticket{border:2px solid var(--lime,#d7ef8e);padding:clamp(1rem,4vw,2rem);margin:2rem 0;border-radius:8px;background:#192a34}
 .door-ticket[data-state=waitlisted]{border-color:#f5c86a}
 .door-ticket[data-state=used]{border-color:#a4b7c4}
@@ -203,6 +203,35 @@ h1,h2,h3,.text-link,.button{overflow-wrap:anywhere}
 .group-pass{max-width:560px;border:1px solid #526775;background:#192a34;padding:clamp(1rem,4vw,2rem);margin:2rem 0;border-radius:10px;overflow-wrap:anywhere}
 .group-pass img{display:block;max-width:100%;width:320px;height:auto;background:white;border-radius:4px;margin:1.5rem 0;image-rendering:pixelated}
 .group-pass h2{font-size:clamp(1.75rem,5vw,2.5rem)}
+.pass-page{
+  --pass-accent:var(--lime);
+  max-width:calc(40rem + 2 * var(--gutter));padding-block:clamp(1.5rem,4vw,3rem);line-height:1.54;overflow-wrap:anywhere;
+  &[data-state=waitlisted]{--pass-accent:#f5c86a}
+  &[data-state=used]{--pass-accent:#cbd8de}
+  .eyebrow{color:var(--lime)}
+  h1{font-size:clamp(2.4rem,11.6vw,3.45rem);margin:.19em 0 .24em}
+  h2{font-size:2.05rem;line-height:1.02;margin:0 0 .48em}
+  .group-pass{
+    text-align:center;max-width:none;margin:1.2rem 0 1.45rem;padding:1.05rem 1rem;
+    h2{font:600 .91rem/1.54 var(--body);letter-spacing:.065em;text-transform:uppercase;color:var(--pass-accent);margin:0}
+    img{width:260px;margin:.85rem auto}
+    p{font-size:.95rem;margin:.8rem auto 0;max-width:30ch;line-height:1.46}
+  }
+  .pass-address,.group-pass p{color:#cbd8de}
+  .pass-cutoff{
+    background:var(--ink-soft);border-left:3px solid var(--pass-accent);padding:.78rem .95rem;margin:1rem 0;
+    strong{display:block;color:var(--pass-accent);margin-bottom:.18rem}
+  }
+  [data-pass-bands]{margin-top:.82rem}
+  [data-pass-public]{border-top:1px solid #42525c;padding-top:1rem}
+  .pass-guide{
+    margin-top:1.6rem;padding:1.28rem 1.18rem 1.45rem;background:var(--paper);color:var(--ink);border-top:4px solid var(--lime);border-radius:3px;
+    p+p{margin-top:.82em}
+    a{display:inline-block;font-weight:600;margin-top:1rem}
+    a:focus-visible{outline-color:var(--ink)}
+  }
+  .text-link{margin-top:1.2rem}
+}
 .volunteer-list{list-style:none;padding:0}
 .volunteer-list li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;align-items:center;margin:1rem 0}
 .volunteer-list span,[data-door-identity]{overflow-wrap:anywhere;min-width:0}

@@ -6,13 +6,13 @@ import { dispatchOutbox } from '../../api/src/mail.js';
 import { applyTextScale } from '../../shared/dust-wave-platform/packages/test-core/src/rendering.js';
 
 const api = 'https://nob-hill-chile-drop-api.jogo.workers.dev';
-async function setup(page) {
+async function setup(page, groupSize = 4) {
   const base = test.info().project.use.baseURL.replace(/\/$/, '');
   await mockTurnstile(page);
   const f = fixture(); f.env.ALLOWED_ORIGINS = 'http://127.0.0.1:4173'; f.env.PUBLIC_SITE_URL = base;
   const admin = await f.admin();
-  f.seedEntry(4, true, 'Alex Example'); f.seedEntry(4, true, 'Sam Example');
-  await f.request('/api/admin/settings', { method: 'PATCH', token: admin, body: { registrationOpen: false, capacity: 4 } });
+  f.seedEntry(groupSize, true, 'Alex Example'); f.seedEntry(groupSize, true, 'Sam Example');
+  await f.request('/api/admin/settings', { method: 'PATCH', token: admin, body: { registrationOpen: false, capacity: groupSize } });
   const preview = await f.request('/api/admin/draw/preview', { method: 'POST', token: admin, body: {} });
   await f.request('/api/admin/draw/commit', { method: 'POST', token: admin, body: { previewId: preview.body.previewId } });
   await f.request('/api/admin/draw/publish', { method: 'POST', token: admin, body: {} });
@@ -67,8 +67,8 @@ test('emailed QR image decodes to the protected scanner; guest pass cannot self-
   const s = await setup(page);
   try {
     await page.goto(ticketUrl(s.f.env, s.waitlistCode, 'pass'));
-    await expect(page.locator('[data-pass-heading]')).toHaveText('Hot Spot waitlist');
-    await expect(page.locator('[data-pass-instructions]')).toContainText('not guaranteed');
+    await expect(page.locator('[data-pass-heading]')).toContainText('Hot Spot waitlist');
+    await expect(page.locator('[data-pass-intro]')).toContainText('doesn’t guarantee admission');
     await expect(page.locator('[data-pass-image]')).toBeVisible();
     const email = [...s.f.messages.values()].map(row => row.payload).find(row => row.to.includes(s.waitlisted.email));
     const decoded = await page.evaluate(async ({ data, moduleUrl }) => {
@@ -79,7 +79,7 @@ test('emailed QR image decodes to the protected scanner; guest pass cannot self-
       return decode(frame.data, frame.width, frame.height)?.data;
     }, { data: email.attachments[0].content, moduleUrl: `${s.base}/assets/js/qr-reader.js` });
     expect(decoded).toBe(ticketUrl(s.f.env, s.waitlistCode));
-    await page.reload(); await expect(page.locator('[data-pass-heading]')).toHaveText('Hot Spot waitlist');
+    await page.reload(); await expect(page.locator('[data-pass-heading]')).toContainText('Hot Spot waitlist');
     await page.goto('about:blank'); await page.goto(`${s.base}/pass/#ticket=invalid`);
     await expect(page.locator('[data-pass-card]')).toBeHidden();
     await expect(page.locator('[data-pass-status]')).toContainText('Open the group QR link');
@@ -90,6 +90,37 @@ test('emailed QR image decodes to the protected scanner; guest pass cannot self-
     expect(s.errors).toEqual([]);
   } finally { s.f.close(); }
 });
+
+for (const size of [1, 2, 8]) {
+  test(`passes for ${size} adapt to a new cutoff without changing the QR`, async ({ page }) => {
+    const s = await setup(page, size);
+    try {
+      for (const code of [s.selectedCode, s.waitlistCode]) {
+        const selected = code === s.selectedCode;
+        await s.settings(null);
+        await page.goto(ticketUrl(s.f.env, code, 'pass'));
+        await expect(page.locator('[data-pass-group]')).toContainText(selected ? 'Free admission' : 'Waitlist only');
+        await expect(page.locator('[data-pass-group]')).toContainText(size === 1 ? '1 person' : `${size} people`);
+        await expect(page.locator('[data-pass-public]')).toBeVisible({ visible: !selected });
+        await expect(page.locator('[data-pass-share]')).toBeVisible({ visible: size > 1 });
+        const content = await page.locator('[data-pass-card]').innerText();
+        if (size === 1) expect(content).not.toMatch(/your group|together|wristbands/i);
+        else expect(content).toMatch(/together/);
+        if (size === 2) expect(content).toMatch(/both of you/i);
+        const qr = await page.locator('[data-pass-image]').getAttribute('src');
+        expect(qr === ticketImage(ticketUrl(s.f.env, code))).toBe(true);
+        await expect(page.locator('[data-pass-cutoff]')).toContainText('haven’t set');
+        await s.settings(Date.parse('2027-01-01T05:45:00Z'));
+        await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+        await expect(page.locator('[data-pass-cutoff]')).toContainText(`${selected ? 'before' : 'after'} 10:45 p.m. Mountain Time on December 31`);
+        expect(await page.locator('[data-pass-save]').getAttribute('href') === qr).toBe(true);
+        expect(new URL(page.url()).hash).toBe('');
+        expect(await page.locator('.pass-guide a').getAttribute('href')).toBe(new URL(s.base + '/hot-spot-rules/').pathname);
+      }
+      expect(s.errors).toEqual([]);
+    } finally { s.f.close(); }
+  });
+}
 
 test('volunteer verifies contact details, explicitly checks in the whole group and sees duplicate scans', async ({ page }) => {
   const s = await setup(page);
@@ -146,6 +177,11 @@ test('waitlist check-in stays closed until cutoff and recovers safely after a lo
     await expect(page.locator('[data-door-ticket]')).toBeHidden();
     await s.scan(s.waitlistCode); await expect(page.locator('[data-ticket-badge]')).toHaveText('Already checked in');
     expect((await s.f.request('/api/admin/door', { token: s.admin })).body.counts.people).toBe(4);
+    await page.goto(ticketUrl(s.f.env, s.waitlistCode, 'pass'));
+    await expect(page.locator('[data-pass-group]')).toContainText('Checked in');
+    await expect(page.locator('[data-pass-bands]')).toContainText('wristbands');
+    await expect(page.locator('[data-pass-cutoff]')).toBeHidden();
+    await expect(page.locator('[data-pass-public]')).toBeHidden();
     expect(s.errors).toEqual([]);
   } finally { s.f.close(); }
 });

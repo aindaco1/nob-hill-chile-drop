@@ -187,6 +187,8 @@ Update docs in the same commit as the relevant behavior. Check Markdown links, c
 
 Read [Check-in](CHECK_IN.md). Event admission wording starts in `_data/event.yml` and `_includes/admission-rules.html`. Keep [result emails](#email-previews), guest copy in `assets/js/pass.js` / `manage-entry.js`, and calendar wording in `scripts/prepare-assets.mjs` consistent with the whole-group arrival, cutoff, waitlist, wristband and public viewing rules.
 
+Both results use [one pass template](../pass.html) for venue details and reminders. [The pass script](../assets/js/pass.js) adapts the copy to the result, party size and check-in state. Format the cutoff in the event time zone, regardless of device location. Test both results in the same tab, including a cutoff change on return. For a deployed layout check, intercept `/api/pass` in the browser with synthetic data and block other API traffic. Never use a guest link for testing.
+
 QR dependencies are pinned in the root lockfile. `prepare-assets.mjs` copies the QR generator, bundles the scanner as a lazy-loaded browser module and copies licenses. Do not edit the generated QR modules/license output. The current Platform minifier does not preserve `import.meta.url`; use the Liquid-rendered body `data-site-base` for subpath-aware QR URL validation.
 
 Run `npm --prefix api test`, `npm test` and `npm run api:check`. `tests/e2e/admission.spec.js` connects the real Worker to isolated SQLite through intercepted browser requests. Its simulated camera frame proves decoding/interface behavior, not physical camera operation. Sample emails use fake transport and do not establish inbox delivery. Never test check-in against real guest records.
