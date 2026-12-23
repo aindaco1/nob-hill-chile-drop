@@ -52,6 +52,7 @@ The entry and owner-edit forms offer only 1–8 in a native group-size dropdown.
 - The homepage header/hero and Questions/footer also reuse the photographic chile as a faint falling backdrop, with the stem kept at the top. Six staggered tracks on desktop (three on phones) move straight down over 24–35 seconds. Header opacity is 10%; other sections are 14%. The existing hero control and new stream/footer controls share pause state. Each background pauses independently when offscreen or the document is hidden; reduced motion and no JavaScript show still chiles, and forced colors hides them. The Hot Spot uses a plain dark background.
 - The matching red chile cursor is limited to fine mouse pointers. Native cursor behavior remains for inputs, keyboard/touch use, reduced motion and forced colors.
 - No top announcement bar; drawing rules are linked in the footer. Alcohol sales and hours are prominent in the Hot Spot section.
+- The [Hot Spot rules](../hot-spot-rules.html) cover bag inspections, prohibited items, conduct and on-site security. These event rules apply to the Hot Spot at Hotel Zazz. The separate recording notice is unchanged.
 - [The Chile](../chile.html) at `/chile/` pairs the old Chile with the sketch for the new one, due for New Year's Eve 2026. The four dated photos show construction. The captioned courtyard clip shows the crowd waiting at Hotel Zazz before an earlier drop.
 - [Partners](../partners.html) at `/partners/` is linked in the shared footer alongside the rules and privacy pages. Each partner's logo and name form one link that opens the partner's website in a new tab. The grid becomes a list on phones.
 - The separate homepage film stays hidden until an approved `film.youtube_id` is set. The YouTube player loads only after a click.
@@ -94,7 +95,7 @@ On November 7, the organizer deferred the items below until later. Keep the curr
 | --- | --- |
 | Registration close/drawing announcement | Organizer-selected dates and public wording; manual controls already exist |
 | Arrival and admission fulfillment | Check-in location and final door staffing; QR passes, together-only group arrival, restricted volunteer check-in and organizer-set cutoff are deployed; see [Check-in](CHECK_IN.md) |
-| Visitor logistics | Approved public viewing map, parking, street closures/access, accessible routes/restrooms and bag rules |
+| Visitor logistics | Approved public viewing map, parking, street closures/access and accessible routes/restrooms |
 | Homepage film | A separate approved YouTube video would be needed to enable the optional homepage player |
 | Final visitor logistics | Approved information remains pending; domain cutover and public SEO indexing were authorized November 17 |
 | Waitlist | Volunteers may admit whole waitlisted groups at the door after the reservation cutoff when space permits; no automatic promotion, cancellation/reallocation or second drawing workflow |
