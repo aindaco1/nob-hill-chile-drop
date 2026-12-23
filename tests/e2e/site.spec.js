@@ -464,7 +464,7 @@ test('the Chile page works from the mobile menu and its captioned clip waits for
   }
 });
 
-test('Partners is keyboard accessible and each named link includes a working local logo',async({page,baseURL})=>{
+test('Partner links are keyboard accessible, open in new tabs and include local logos',async({page,baseURL})=>{
   await mock(page);
   await page.setViewportSize({width:320,height:568});
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -485,6 +485,8 @@ test('Partners is keyboard accessible and each named link includes a working loc
     await expect(link).toBeFocused();
     await expect(link).toHaveAccessibleName(partner.name);
     await expect(link).toHaveAttribute('href',partner.url);
+    await expect(link).toHaveAttribute('target','_blank');
+    await expect(link).toHaveAttribute('rel',/\bnoopener\b/);
     const logo=link.locator('img');
     await expect(logo).toHaveJSProperty('src',new URL(`assets/partners/${partner.logo}.webp`,baseURL).href);
     await logo.evaluate(img=>img.decode());

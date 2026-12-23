@@ -10,7 +10,7 @@ permalink: /partners/
   <ul role="list">
     {% for partner in site.data.event.partners %}
       <li>
-        <a href="{{ partner.url | escape }}" rel="external">
+        <a href="{{ partner.url | escape }}" target="_blank" rel="external noopener noreferrer" aria-description="Opens in a new tab">
           <img src="{{ '/assets/partners/' | append: partner.logo | append: '.webp' | relative_url }}" alt="">
           <span>{{ partner.name | escape }} <span aria-hidden="true">↗</span></span>
         </a>
