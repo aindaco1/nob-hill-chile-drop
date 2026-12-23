@@ -37,17 +37,20 @@ test('publication queues both outcomes once; each result email includes a distin
   const jobs = f.DB.prepare("SELECT kind,COUNT(*) AS n FROM outbox WHERE kind IN ('winner','waitlist') GROUP BY kind").all().results;
   assert.equal(jobs.length, 2); assert.ok(jobs.every(row => row.n === 1));
   await f.request('/api/admin/draw/publish', { method: 'POST', token: d.admin, body: {} });
+  // A cutoff set after publication still applies before the first delivery attempt.
+  await open(f, d.admin, Date.parse('2027-01-01T05:45:00Z'));
   await dispatchOutbox(f.env, f.dependencies); await dispatchOutbox(f.env, f.dependencies);
-  const emails = [...f.messages.values()].map(row => row.payload).filter(row => row.subject.startsWith('Your group'));
+  const emails = [...f.messages.values()].map(row => row.payload).filter(row => row.attachments?.length);
   assert.equal(emails.length, 2);
   for (const email of emails) {
     assert.match(email.html, /cid:group-qr/); assert.equal(email.attachments[0].content_id, 'group-qr');
     assert.equal(Buffer.from(email.attachments[0].content, 'base64').subarray(0, 6).toString(), 'GIF87a');
-    assert.match(email.text, /whole group must be present|whole group must be present/i);
+    assert.match(email.text, /together/i);
+    assert.match(email.text, /December 31 at 10:45 PM MST/);
     assert.doesNotMatch(email.html, /<script>Example<\/script>/);
   }
-  const wait = emails.find(email => email.subject.includes('waitlist'));
-  assert.match(wait.text, /Public viewing does not require a ticket/);
+  const wait = emails.find(email => email.to.includes(d.waitlisted.email));
+  assert.match(wait.text, /public viewing areas/i);
   assert.match(wait.text, /does not guarantee Hot Spot admission/);
   assert.notEqual(emails[0].attachments[0].content, emails[1].attachments[0].content);
 });

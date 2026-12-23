@@ -96,6 +96,35 @@ test('branded messages stay text-first, escape guest content and preserve signed
   }
 });
 
+test('result emails adapt to party size and the Mountain Time cutoff without sharing pass credentials', async t => {
+  const f = fixture(); t.after(f.close);
+  f.env.PUBLIC_SITE_URL = 'https://example.test/chile/';
+  const entry = { id: crypto.randomUUID(), preview_id: crypto.randomUUID(), name: 'Test Guest', email: 'guest@example.test' };
+  const cutoff = Date.parse('2027-01-01T05:45:00Z');
+  const rules = 'https://example.test/chile/hot-spot-rules/';
+  for (const status of ['selected', 'waitlisted']) {
+    for (const size of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      for (const time of [null, cutoff]) {
+        const result = await resultEmail(f.env, { ...entry, status, group_size: size, selected_cutoff_at: time });
+        const label = size === 1 ? '1 PERSON' : `GROUP OF ${size}`;
+        for (const body of [result.text, result.html]) {
+          assert.ok(body.includes(label));
+          assert.equal(body.includes('December 31 at 10:45 PM MST'), Boolean(time));
+          assert.equal(/haven’t set|once we’ve set/.test(body), !time);
+          if (size === 1) assert.doesNotMatch(body, /your group|group of|together|wristbands/i);
+          if (size === 2) assert.match(body, /both of you/i);
+          if (size > 1) assert.match(body, /together/);
+          const note = body.slice(body.indexOf('Pack light'));
+          assert.ok(note.includes(rules));
+          assert.doesNotMatch(note, /#ticket=|cid:group-qr|Test Guest/);
+        }
+        assert.equal(result.subject.includes('waitlist'), status === 'waitlisted');
+        assert.equal(result.subject.includes('group'), status === 'waitlisted' && size > 1);
+      }
+    }
+  }
+});
+
 test('already queued plain-text mail keeps its original payload and deadline', async t => {
   const f = fixture(); t.after(f.close);
   const job = await prepareMail(f.env, { kind: 'entry_link', key: 'legacy-frozen-test', to: 'guest@example.test', subject: 'Existing entry link', text: 'Original 30-minute message.', now: f.now(), expiresAt: f.now() + 30 * MINUTE });

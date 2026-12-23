@@ -121,7 +121,9 @@ The November 4 additions cover required/versioned recording consent, legacy-entr
 
 Run `node scripts/preview-emails.mjs` to write six HTML previews and matching plain-text messages into ignored `work/email-previews/`. Open its `index.html` locally. The script uses in-memory SQLite, synthetic guests and stub transport; it does not contact Resend. Action links use a reserved `example.test` domain. CID QR attachments are replaced with data URLs only in the standalone preview, not in outgoing messages.
 
-Edit access-link copy and the shared shell in `api/src/email-templates.js`, result copy in `api/src/tickets.js`, and weekly-report content in `api/src/mail.js`. Preserve meaningful subjects, descriptive action links, plain text, QR attachments and explicit admission/waitlist wording. Keep link deadlines in sync with token/outbox expiry. Run the required `npm test` and `npm run api:check`; focused checks are `node --test api/test/email.test.js` and `npx playwright test tests/e2e/email.spec.js`.
+Edit access-link copy and the shared shell in `api/src/email-templates.js`, result copy in [`api/src/result-email.js`](../api/src/result-email.js), and weekly-report content in `api/src/mail.js`. Keep the shared reminders aligned with [Hot Spot rules](../hot-spot-rules.html) and free of private links. The Worker build reads hours, venue address and the public contact from event YAML. The ticket module still handles cutoff formatting and QR attachments.
+
+Check solo guests, pairs and larger groups with and without a cutoff in both HTML and plain text. Preserve meaningful subjects, descriptive action links and explicit admission/waitlist wording. Keep link deadlines in sync with token/outbox expiry. Run the required `npm test` and `npm run api:check`. Focused checks are `node --test api/test/email.test.js` and `npx playwright test tests/e2e/email.spec.js` after a build.
 
 Browser coverage checks all six templates at desktop, 375px and 320px widths, 200% text, keyboard focus, contrast/accessibility and absence of remote asset requests. This is Chromium evidence, not Gmail, Outlook, Apple Mail, automatic dark-mode inversion or inbox-placement testing. Real sends require a separately authorized recipient; never use real guest mail as a test.
 
@@ -183,7 +185,7 @@ Update docs in the same commit as the relevant behavior. Check Markdown links, c
 
 ## Group QR and door changes
 
-Read [Check-in](CHECK_IN.md). Event admission wording starts in `_data/event.yml` and `_includes/admission-rules.html`; email copy is in `api/src/tickets.js`, guest copy in `assets/js/pass.js` / `manage-entry.js`, and calendar wording in `scripts/prepare-assets.mjs`. Keep whole-group arrival, cutoff, waitlist, wristbands and public viewing consistent across them.
+Read [Check-in](CHECK_IN.md). Event admission wording starts in `_data/event.yml` and `_includes/admission-rules.html`. Keep [result emails](#email-previews), guest copy in `assets/js/pass.js` / `manage-entry.js`, and calendar wording in `scripts/prepare-assets.mjs` consistent with the whole-group arrival, cutoff, waitlist, wristband and public viewing rules.
 
 QR dependencies are pinned in the root lockfile. `prepare-assets.mjs` copies the QR generator, bundles the scanner as a lazy-loaded browser module and copies licenses. Do not edit the generated QR modules/license output. The current Platform minifier does not preserve `import.meta.url`; use the Liquid-rendered body `data-site-base` for subpath-aware QR URL validation.
 

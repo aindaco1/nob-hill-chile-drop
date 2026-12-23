@@ -3,14 +3,15 @@ export function escapeHtml(value) {
   return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 }
 
-export function paragraph(text) {
-  return `<p style="margin:0 0 20px;font-size:16px;line-height:1.6">${escapeHtml(text)}</p>`;
+export function paragraph(text, lead = '') {
+  const prefix = lead ? `<strong>${escapeHtml(lead)}</strong> ` : '';
+  return `<p style="margin:0 0 20px;font-size:16px;line-height:1.6;color:#101921">${prefix}${escapeHtml(text)}</p>`;
 }
 
 export function action(url, label) {
   if (!['https:', 'http:'].includes(new URL(url).protocol)) throw new Error('Invalid email action URL');
   const href = escapeHtml(url);
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0"><tr><td bgcolor="#d0ec91" style="border:1px solid #101921;border-radius:3px;text-align:center"><a href="${href}" style="display:inline-block;padding:16px 20px;border-radius:3px;color:#101921;font-family:Arial,sans-serif;font-size:16px;line-height:1.4;font-weight:bold;text-decoration:none">${escapeHtml(label)} &#8594;</a></td></tr></table><p style="margin:0 0 24px;font-size:14px;line-height:1.6;color:#43514d">If the button does not work, copy and paste this address into your browser:<br><span style="overflow-wrap:anywhere;word-break:break-all">${href}</span></p>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0"><tr><td bgcolor="#d0ec91" style="background-color:#d0ec91;color:#101921;border:1px solid #101921;border-radius:3px;text-align:center"><a href="${href}" style="display:inline-block;padding:16px 20px;border-radius:3px;background-color:#d0ec91;color:#101921;font-family:Arial,sans-serif;font-size:16px;line-height:1.4;font-weight:bold;text-decoration:none">${escapeHtml(label)} &#8594;</a></td></tr></table><p style="margin:0 0 24px;font-size:14px;line-height:1.6;color:#43514d">If the button does not work, copy and paste this address into your browser:<br><span style="overflow-wrap:anywhere;word-break:break-all">${href}</span></p>`;
 }
 
 export function detailsTable(rows) {

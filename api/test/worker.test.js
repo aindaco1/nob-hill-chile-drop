@@ -187,7 +187,7 @@ test('manual draw requires closure; preparation and commit are atomic and cannot
   assert.equal(JSON.stringify(config).includes('@'), false);
   await dispatchOutbox(f.env, f.dependencies);
   await dispatchOutbox(f.env, f.dependencies);
-  assert.equal([...f.messages.values()].filter(message => message.payload.subject.startsWith('Your group')).length, preview.eligibleOrders);
+  assert.equal([...f.messages.values()].filter(message => message.payload.attachments?.some(a => a.content_id === 'group-qr')).length, preview.eligibleOrders);
 });
 
 test('CSV requires admin and neutralizes spreadsheet formulas', async t => {

@@ -6,6 +6,8 @@
 
 After publication, every verified group receives a selected or waitlisted results email with a signed group QR, an inline/attached GIF, a plain-text fallback and a link to `/pass/`. Selected groups receive Hot Spot admission; a waitlist QR confirms only the waitlist entry. Public viewing does not require a QR. Unverified entries do not receive passes or results.
 
+The email addresses solo guests directly and asks larger groups to check in together. Guests can copy the Hot Spot reminders and public rules link into their group chat. Keep the email, QR and pass link private. The email uses the cutoff available when the first delivery attempt is prepared. Check the pass for any updates.
+
 One QR covers the whole group. Everyone must be present and enter together. There are no partial arrivals or per-person tickets. After initial check-in, staff issue wristbands and manage re-entry. The original drawing's ranks and results remain immutable; door admission of a waitlisted group is a separate record, not a reroll or an automatic promotion.
 
 The organizer sets the reservation cutoff in **Door check-in** using Mountain Time. The field starts blank. Waitlist admission remains disabled until the cutoff is set and reached. Before then, volunteers can admit selected groups only. After the cutoff, selected groups' unused reservations are released; both selected and waitlisted groups need available space. The same pass remains valid. Guest pass pages show the current cutoff; an already-sent email does not update, and changing the setting sends no new email.
