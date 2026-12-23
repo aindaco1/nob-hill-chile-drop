@@ -14,6 +14,8 @@ The organizer sets the reservation cutoff in **Door check-in** using Mountain Ti
 
 The [pass page](../pass.html) refreshes when the guest returns to the tab. It tells selected guests to check in before the cutoff and waitlisted guests to try after it, with a reminder to check back if the time is unset. Instructions reflect the party size. Once checked in, guests see wristband guidance instead of arrival instructions. Guests can share the public [Hot Spot rules and recording notice](../hot-spot-rules.html) without forwarding their private pass.
 
+After publication, [Manage your group](../entry.html) shows the result and cutoff above the QR. The owner can open the private pass, expand or collapse the reminders, and sign out. Returning to the tab refreshes the cutoff and check-in status. If the QR fails to load, the result remains visible and the owner can refresh to retry.
+
 The organizer separately opens/closes volunteer check-in after results publication. A cutoff never opens the door automatically. Default state is closed; deploying the feature does not change it.
 
 **The admin counter measures people initially admitted over the night, not occupancy.** Each successful whole-group admission adds its group size once. Departures and wristband returns do not update it. Staff must assess actual space, preserve reserved places before the cutoff, and enforce the physical capacity. Total admissions may exceed the room capacity over time because of turnover; this does not change the drawing's 2,000-person ceiling. Do not calculate available room by subtracting the cumulative counter from capacity.

@@ -1,4 +1,5 @@
 import { request, status, message, takeLinkToken, withSubmit } from './api.js';
+import { renderPass } from './pass-view.js';
 (async () => {
 const feedback = document.querySelector('[data-page-status]');
 const linkForm = document.querySelector('[data-entry-link]');
@@ -8,10 +9,17 @@ const signout = document.querySelector('[data-entry-signout]');
 const key = 'chile-drop-entry-session';
 let session = sessionStorage.getItem(key) || '';
 function render(entry) {
-  const labels = { entered: 'Your group’s entry in the free drawing is confirmed. This does not guarantee Hot Spot admission. We’ll email you the result after the drawing, whether your group is selected or waitlisted.', pending_verification: 'Your email needs confirmation.', selected: 'Your whole group has been selected for Hot Spot admission. Check your email for event instructions.', waitlisted: 'Your group is on the waitlist. You can still watch the drop from public vantage points.' };
-  result.textContent = `${labels[entry.status] || 'Your group entry is recorded.'} Group size: ${entry.groupSize}.`;
   result.hidden = false; linkForm.hidden = true; signout.hidden = false;
-  if (['selected', 'waitlisted'].includes(entry.status)) loadPass();
+  if (['selected', 'waitlisted'].includes(entry.status)) {
+    editForm.hidden = true;
+    const outcome = entry.status === 'selected' ? 'Selected for free Hot Spot admission' : 'On the Hot Spot waitlist';
+    result.textContent = `${outcome} · ${entry.groupSize === 1 ? '1 person' : entry.groupSize + ' people'}`;
+    loadPass();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && session) loadPass(); });
+    return;
+  }
+  const labels = { entered: 'Your group’s entry in the free drawing is confirmed. This does not guarantee Hot Spot admission. We’ll email you the result after the drawing, whether your group is selected or waitlisted.', pending_verification: 'Your email needs confirmation.' };
+  result.textContent = `${labels[entry.status] || 'Your group entry is recorded.'} Group size: ${entry.groupSize}.`;
   const compatible = entry.requiredMediaConsentVersion === editForm.elements.mediaConsent.value && entry.requiredEntryFormVersion === editForm.dataset.formVersion && entry.maxGroupSize === Number(editForm.elements.groupSize.dataset.maxGroupSize);
   editForm.hidden = !entry.canEdit || !compatible;
   if (entry.canEdit && !compatible) result.textContent += ' Group editing is temporarily unavailable while the entry form is updated. Please refresh in a moment.';
@@ -22,16 +30,16 @@ function render(entry) {
   editForm.elements.country.value = entry.country ?? 'USA';
 }
 async function loadPass() {
-  const card = document.querySelector('[data-owner-pass]');
   try {
     const { pass } = await request('/api/entries/pass', {}, session);
-    if (!pass) return;
-    card.hidden = false;
-    document.querySelector('[data-owner-pass-image]').src = pass.qrDataUrl;
-    document.querySelector('[data-owner-pass-link]').href = pass.url;
-    document.querySelector('[data-owner-pass-title]').textContent = pass.checkedInAt ? 'Group already checked in' : pass.status === 'selected' ? 'Your Hot Spot admission QR' : 'Your Hot Spot waitlist QR';
-    document.querySelector('[data-owner-pass-note]').textContent = 'Show your QR to a volunteer when your whole group is together. ' + (pass.status === 'waitlisted' ? 'Waitlist admission is subject to available space after the reservation cutoff. ' : '') + (pass.selectedCutoffLabel ? `Unused selected reservations are released on ${pass.selectedCutoffLabel}.` : 'The reservation cutoff has not been set yet.');
-  } catch(error) { status(feedback, 'Your result is saved, but the QR could not load. Refresh to try again.', 'error'); }
+    if (!pass) throw new Error('Pass unavailable');
+    renderPass(pass);
+    result.hidden = true;
+    status(feedback, '');
+  } catch(error) {
+    if (error.status === 401) return signOut();
+    status(feedback, 'Your result is saved, but the pass could not load. Refresh to try again.', 'error');
+  }
 }
 async function load() {
   try { render((await request('/api/entries/status', {}, session)).entry); }
@@ -61,6 +69,7 @@ editForm.addEventListener('submit', event => {
     catch (error) {status(feedback, message(error), 'error');}
   });
 });
-signout.addEventListener('click', () => {sessionStorage.removeItem(key); session=''; location.reload();});
+function signOut() { sessionStorage.removeItem(key); session=''; location.reload(); }
+signout.addEventListener('click', signOut);
 
 })();

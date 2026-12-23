@@ -187,7 +187,9 @@ Update docs in the same commit as the relevant behavior. Check Markdown links, c
 
 Read [Check-in](CHECK_IN.md). Event admission wording starts in `_data/event.yml` and `_includes/admission-rules.html`. Keep [result emails](#email-previews), guest copy in `assets/js/pass.js` / `manage-entry.js`, and calendar wording in `scripts/prepare-assets.mjs` consistent with the whole-group arrival, cutoff, waitlist, wristband and public viewing rules.
 
-Both results use [one pass template](../pass.html) for venue details and reminders. [The pass script](../assets/js/pass.js) adapts the copy to the result, party size and check-in state. Format the cutoff in the event time zone, regardless of device location. Test both results in the same tab, including a cutoff change on return. For a deployed layout check, intercept `/api/pass` in the browser with synthetic data and block other API traffic. Never use a guest link for testing.
+The [entry page](../entry.html) and [standalone pass](../pass.html) share [one template](../_includes/group-pass.html) and [one renderer](../assets/js/pass-view.js) for both results. Keep the entry session and owner pass lookup in [manage-entry.js](../assets/js/manage-entry.js), and the private pass credential and QR download in [pass.js](../assets/js/pass.js). Format the cutoff in the event time zone, regardless of device location.
+
+Test both results, a cutoff change on tab return, wristband guidance after check-in, the pass link and sign-out. For deployed layout checks, intercept `/api/entries/status`, `/api/entries/pass` and `/api/pass` with synthetic data in an isolated browser and block other API traffic. Never use a guest link for testing.
 
 QR dependencies are pinned in the root lockfile. `prepare-assets.mjs` copies the QR generator, bundles the scanner as a lazy-loaded browser module and copies licenses. Do not edit the generated QR modules/license output. The current Platform minifier does not preserve `import.meta.url`; use the Liquid-rendered body `data-site-base` for subpath-aware QR URL validation.
 

@@ -6,42 +6,11 @@ form_script: /assets/js/pass.js
 private_page: true
 ---
 {% assign event = site.data.event %}
-<section class="section wrap dashboard pass-page" data-timezone="{{ event.timezone }}">
+<section class="section wrap dashboard pass-page" data-pass-page data-timezone="{{ event.timezone }}">
   <p class="eyebrow">{{ event.date }} · {{ event.venue }}</p>
   <h1 data-pass-heading>Your Hot Spot pass.</h1>
   <p class="form-status" data-pass-status role="status"></p>
-  <div data-pass-card hidden>
-    <p data-pass-intro aria-live="polite"></p>
-    <section class="group-pass" aria-labelledby="pass-group">
-      <h2 id="pass-group" data-pass-group></h2>
-      <img data-pass-image alt="Your Hot Spot QR code" width="260" height="260">
-      <a class="button button--lime" data-pass-save download="chile-drop-group-qr.gif">Save QR image ↓</a>
-      <p>Keep your QR code and pass link private.</p>
-    </section>
-
-    <section>
-      <h2 data-pass-door></h2>
-      <p class="pass-address"><strong>{{ event.venue }}</strong> · {{ event.visit.address.street }}<br>
-        Doors open at {{ event.access.opens_label }} Mountain Time. The chile drops at midnight.</p>
-      <div data-pass-arrival>
-        <p class="pass-cutoff" aria-live="polite" aria-atomic="true"><strong data-pass-cutoff></strong> <span data-pass-reservation></span></p>
-        <p data-pass-instructions></p>
-      </div>
-      <p data-pass-bands></p>
-      <p data-pass-public><strong>We’d love to count down with you either way.</strong> You can watch the drop for free from the public viewing areas. No pass needed.</p>
-    </section>
-
-    <section class="pass-guide">
-      <h2 data-pass-guide></h2>
-      <p data-pass-share></p>
-      <p><strong>Pack light.</strong> Security may check any bag. Leave outside drinks, folding chairs, other seating and wagons at home. No weapons, open flames, fireworks, sparklers, confetti, confetti cannons, streamers or party poppers.</p>
-      <p><strong>It’s a family-friendly celebration.</strong> Children 12 and under need adult supervision. Please leave pets at home. Service animals are welcome.</p>
-      <p><strong>Buying alcohol?</strong> You’ll need to be 21 or older and show an unexpired government-issued photo ID with your birth date. Drinks cost extra. Sales end at {{ event.access.alcohol_ends_label }} Mountain Time.</p>
-      <p><strong>We’re guests at {{ event.venue }}.</strong> Stay in the event area, keep exits clear and follow directions from staff and security. No smoking or vaping. You can’t enter or stay if you’re visibly intoxicated. Security may turn you away or ask you to leave for aggressive, disruptive or inappropriate behavior.</p>
-      <p><strong>You might be on camera.</strong> We may photograph, film or livestream the celebration and use those images and recordings to promote the Chile Drop.</p>
-      <a href="{{ '/hot-spot-rules/' | relative_url }}">Full Hot Spot rules and recording notice ↗</a>
-    </section>
-  </div>
+  {% include group-pass.html %}
   <a class="text-link" data-pass-manage href="{{ '/entry/' | relative_url }}">Manage your entry ↗</a>
   <noscript><p>Use the QR image in your email, or enable JavaScript to open your pass.</p></noscript>
 </section>

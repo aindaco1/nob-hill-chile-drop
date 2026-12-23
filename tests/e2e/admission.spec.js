@@ -34,6 +34,13 @@ async function setup(page, groupSize = 4) {
     const state = (await f.request('/api/admin/door', { token: admin })).body;
     return f.request('/api/admin/door', { method: 'PATCH', token: admin, body: { admissionOpen: true, selectedCutoffAt: cutoff, revision: state.revision } });
   }
+  async function openEntry(row) {
+    await f.request('/api/entries/link', { method: 'POST', body: { email: row.email } });
+    const token = await f.link('entry_link', row.email);
+    await page.goto(`${base}/entry/#token=${token}`);
+    await expect(page.locator('[data-entry-signout]')).toBeVisible();
+    expect(new URL(page.url()).hash).toBe('');
+  }
   async function login() {
     await f.request('/api/admin/volunteers', { method: 'POST', token: admin, body: { email: 'door@example.test', active: true } });
     await page.goto(`${base}/check-in/`);
@@ -60,7 +67,7 @@ async function setup(page, groupSize = 4) {
     await expect(page.locator('[data-ticket-heading]')).toBeFocused();
     await expect(page.locator('[data-ticket-badge]')).toBeInViewport({ ratio: 1 });
   }
-  return { base, f, admin, selected, waitlisted, selectedCode, waitlistCode, settings, login, scan, errors, dropResponse: () => { abortCheckIn = true; } };
+  return { base, f, admin, selected, waitlisted, selectedCode, waitlistCode, settings, openEntry, login, scan, errors, dropResponse: () => { abortCheckIn = true; } };
 }
 
 test('emailed QR image decodes to the protected scanner; guest pass cannot self-check in', async ({ page }) => {
@@ -122,6 +129,61 @@ for (const size of [1, 2, 8]) {
   });
 }
 
+for (const [outcome, size] of [['selected', 1], ['waitlisted', 2], ['selected', 8]]) {
+  test(`private ${outcome} entry for ${size} opens its own pass and refreshes the cutoff`, async ({ page }) => {
+    const s = await setup(page, size);
+    try {
+      const selected = outcome === 'selected';
+      const code = selected ? s.selectedCode : s.waitlistCode;
+      await s.openEntry(s[outcome]);
+      await expect(page.locator('[data-pass-group]')).toContainText(size === 1 ? '1 person' : `${size} people`);
+      await expect(page.locator('[data-edit-entry], [data-entry-link], [data-entry-result]').filter({ visible: true })).toHaveCount(0);
+      await expect(page.locator('[data-pass-public]')).toBeVisible({ visible: !selected });
+      if (size === 1) expect(await page.locator('.entry-page').innerText()).not.toMatch(/group|together|wristbands/i);
+      if (size === 2) await expect(page.locator('[data-pass-intro]')).toContainText('both of you');
+      expect(await page.locator('[data-pass-image]').getAttribute('src') === ticketImage(ticketUrl(s.f.env, code))).toBe(true);
+      await expect(page.locator('[data-pass-cutoff]')).toContainText('haven’t set');
+      const rules = page.locator('.pass-guide a');
+      await expect(rules).toBeVisible();
+      await page.locator('.pass-guide summary').press('Enter');
+      await expect(rules).toBeHidden();
+      await s.settings(Date.parse('2027-01-01T05:45:00Z'));
+      await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+      await expect(page.locator('[data-pass-cutoff]')).toContainText(`${selected ? 'before' : 'after'} 10:45 p.m. Mountain Time on December 31`);
+      await expect(rules).toBeHidden();
+      const link = page.locator('[data-owner-pass-link]');
+      expect(await link.getAttribute('href') === ticketUrl(s.f.env, code, 'pass')).toBe(true);
+      await link.click();
+      await expect(page.locator('[data-pass-save]')).toBeVisible();
+      await page.locator('[data-pass-manage]').click();
+      await expect(page.locator('[data-pass-card]')).toBeVisible();
+      await page.locator('[data-entry-signout]').click();
+      await expect(page.locator('[data-entry-link]')).toBeVisible();
+      await expect(page.locator('[data-pass-card]')).toBeHidden();
+      expect(s.errors).toEqual([]);
+    } finally { s.f.close(); }
+  });
+}
+
+test('entry result survives a failed pass request and clears on session expiry', async ({ page }) => {
+  const s = await setup(page);
+  try {
+    await page.route(`${api}/api/entries/pass`, route => route.abort(), { times: 1 });
+    await s.openEntry(s.waitlisted);
+    await expect(page.locator('[data-page-status]')).toHaveAttribute('data-kind', 'error');
+    await expect(page.locator('[data-entry-result]')).toContainText('waitlist');
+    await expect(page.locator('[data-pass-card]')).toBeHidden();
+    await page.reload();
+    await expect(page.locator('[data-pass-card]')).toBeVisible();
+    await expect(page.locator('[data-entry-result]')).toBeHidden();
+    s.f.advance(25 * 60 * 60 * 1000);
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(page.locator('[data-entry-link]')).toBeVisible();
+    await expect(page.locator('[data-pass-card]')).toBeHidden();
+    expect(s.errors).toEqual([]);
+  } finally { s.f.close(); }
+});
+
 test('volunteer verifies contact details, explicitly checks in the whole group and sees duplicate scans', async ({ page }) => {
   const s = await setup(page);
   try {
@@ -182,6 +244,11 @@ test('waitlist check-in stays closed until cutoff and recovers safely after a lo
     await expect(page.locator('[data-pass-bands]')).toContainText('wristbands');
     await expect(page.locator('[data-pass-cutoff]')).toBeHidden();
     await expect(page.locator('[data-pass-public]')).toBeHidden();
+    await s.openEntry(s.waitlisted);
+    await expect(page.locator('[data-pass-group]')).toContainText('Checked in');
+    await expect(page.locator('[data-pass-bands]')).toContainText('wristbands');
+    await expect(page.locator('[data-pass-arrival]')).toBeHidden();
+    await expect(page.locator('[data-pass-instructions]')).toBeHidden();
     expect(s.errors).toEqual([]);
   } finally { s.f.close(); }
 });

@@ -200,9 +200,6 @@ h1,h2,h3,.text-link,.button{overflow-wrap:anywhere}
 .door-page video{width:100%;max-width:520px;aspect-ratio:4/3;object-fit:cover;border:2px solid #d7ef8e;border-radius:8px;background:#000}
 .door-page .form-stack{max-width:100%}
 .door-page input,.door-page button,.door-page .button{min-height:48px}
-.group-pass{max-width:560px;border:1px solid #526775;background:#192a34;padding:clamp(1rem,4vw,2rem);margin:2rem 0;border-radius:10px;overflow-wrap:anywhere}
-.group-pass img{display:block;max-width:100%;width:320px;height:auto;background:white;border-radius:4px;margin:1.5rem 0;image-rendering:pixelated}
-.group-pass h2{font-size:clamp(1.75rem,5vw,2.5rem)}
 .pass-page{
   --pass-accent:var(--lime);
   max-width:calc(40rem + 2 * var(--gutter));padding-block:clamp(1.5rem,4vw,3rem);line-height:1.54;overflow-wrap:anywhere;
@@ -212,9 +209,9 @@ h1,h2,h3,.text-link,.button{overflow-wrap:anywhere}
   h1{font-size:clamp(2.4rem,11.6vw,3.45rem);margin:.19em 0 .24em}
   h2{font-size:2.05rem;line-height:1.02;margin:0 0 .48em}
   .group-pass{
-    text-align:center;max-width:none;margin:1.2rem 0 1.45rem;padding:1.05rem 1rem;
+    text-align:center;margin:1.2rem 0 1.45rem;padding:1.05rem 1rem;border:1px solid #526775;background:#192a34;border-radius:10px;
     h2{font:600 .91rem/1.54 var(--body);letter-spacing:.065em;text-transform:uppercase;color:var(--pass-accent);margin:0}
-    img{width:260px;margin:.85rem auto}
+    img{width:260px;height:auto;margin:.85rem auto;background:white;border-radius:4px;image-rendering:pixelated}
     p{font-size:.95rem;margin:.8rem auto 0;max-width:30ch;line-height:1.46}
   }
   .pass-address,.group-pass p{color:#cbd8de}
@@ -230,7 +227,21 @@ h1,h2,h3,.text-link,.button{overflow-wrap:anywhere}
     a{display:inline-block;font-weight:600;margin-top:1rem}
     a:focus-visible{outline-color:var(--ink)}
   }
-  .text-link{margin-top:1.2rem}
+  >.text-link{margin-top:1.2rem}
+  &.entry-page{
+    .eyebrow{color:var(--pass-accent);margin:0;letter-spacing:.09em;text-wrap:balance}
+    h1{font-size:clamp(2.05rem,10.5vw,3.18rem)}
+    .group-pass img{width:232px}
+    .pass-guide{padding-block:0}
+    .pass-guide[open]{padding-bottom:1.3rem}
+    summary{display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-height:52px;cursor:pointer;list-style:none;padding:1.1rem 0}
+    summary::-webkit-details-marker{display:none}
+    summary:focus-visible{outline-color:var(--ink);outline-offset:2px}
+    summary h2{font-size:1.85rem;margin:0}
+    summary::after{content:'+';font-size:1.45rem;line-height:1}
+    [open] summary::after{content:'−'}
+    .dashboard-toolbar .button{border-color:#637581}
+  }
 }
 .volunteer-list{list-style:none;padding:0}
 .volunteer-list li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;align-items:center;margin:1rem 0}

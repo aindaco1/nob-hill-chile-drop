@@ -39,6 +39,7 @@ Pages contains no database, secrets or server-side application runtime. The Work
 | Homepage media and public config refresh | [`assets/js/hero-media.js`](../assets/js/hero-media.js), [`assets/js/entry.js`](../assets/js/entry.js) |
 | Recording-consent copy and reusable checkbox | [`_data/event.yml`](../_data/event.yml), [`_includes/media-consent.html`](../_includes/media-consent.html) |
 | Private entry page | [`entry.html`](../entry.html), [`assets/js/manage-entry.js`](../assets/js/manage-entry.js) |
+| Selected and waitlisted results on the entry and pass pages | [Shared pass markup](../_includes/group-pass.html) and [presentation logic](../assets/js/pass-view.js). Each page handles its own credentials and QR source. |
 | Group passes and volunteer door | [`api/src/tickets.js`](../api/src/tickets.js), [`api/src/door.js`](../api/src/door.js), [`pass.html`](../pass.html), [`check-in.html`](../check-in.html), `assets/js/pass.js`, `check-in.js`, `admin-door.js`; [behavior and API](CHECK_IN.md) |
 | Organizer UI | [`admin.html`](../admin.html), [`assets/js/admin.js`](../assets/js/admin.js) |
 | Organizer access management | [`api/src/admin-access.js`](../api/src/admin-access.js), [`_includes/admin-access.html`](../_includes/admin-access.html), [`assets/js/admin-access.js`](../assets/js/admin-access.js) |
