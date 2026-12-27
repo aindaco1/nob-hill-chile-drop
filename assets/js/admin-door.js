@@ -9,15 +9,21 @@ export function setupDoorAdmin(getSession) {
     const parts = Object.fromEntries(mountain.formatToParts(new Date(timestamp)).map(part => [part.type, part.value]));
     return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
   }
-  function cutoff(value) {
-    if (!value) return null;
-    // This one-edition event occurs during Mountain Standard Time.
-    if (!/^(2026-12-31|2027-01-01)T\d{2}:\d{2}$/.test(value)) throw new Error('Choose December 31, 2026 or January 1, 2027, in Mountain Time.');
-    const timestamp = Date.parse(`${value}:00-07:00`);
-    if (!Number.isFinite(timestamp)) throw new Error('Enter a valid reservation cutoff.');
+  const savedDate = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Denver', year: 'numeric', month: 'short', day: 'numeric',
+    hour: 'numeric', minute: '2-digit', timeZoneName: 'short'
+  });
+  function cutoff(input) {
+    if (!input.value) return null;
+    // Both event dates use Mountain Standard Time, regardless of the organizer's browser zone.
+    const timestamp = Date.parse(`${input.value}:00-07:00`);
+    if (!input.validity.valid || !Number.isFinite(timestamp)) throw new Error('Choose a valid time within the event dates.');
     return timestamp;
   }
   function render(data, updateForm = true) {
+    find('[data-cutoff-summary]').textContent = data.selectedCutoffAt
+      ? `Saved cutoff · ${savedDate.format(data.selectedCutoffAt)}`
+      : 'No cutoff saved.';
     if (updateForm) snapshot = data;
     if (updateForm) { form.elements.admissionOpen.checked = data.admissionOpen; form.elements.selectedCutoff.value = dateInput(data.selectedCutoffAt); }
     const boxes = [['People initially admitted', data.counts.people], ['Groups initially admitted', data.counts.groups], ['Admitted from waitlist', data.counts.waitlistedPeople]].map(([label, value]) => {
@@ -46,7 +52,7 @@ export function setupDoorAdmin(getSession) {
   }
   form.addEventListener('submit', event => { event.preventDefault(); withSubmit(form, async () => { try {
     if (!snapshot) throw new Error('Refresh door settings before saving.');
-    render(await request('/api/admin/door', { method: 'PATCH', body: { admissionOpen: form.elements.admissionOpen.checked, selectedCutoffAt: cutoff(form.elements.selectedCutoff.value), revision: snapshot.revision } }, getSession()));
+    render(await request('/api/admin/door', { method: 'PATCH', body: { admissionOpen: form.elements.admissionOpen.checked, selectedCutoffAt: cutoff(form.elements.selectedCutoff), revision: snapshot.revision } }, getSession()));
     status(feedback, 'Door settings saved. The group pass now shows the current cutoff.', 'success');
   } catch(error) { status(feedback, message(error), 'error'); } }); });
   const staffForm = find('[data-volunteer-access]');

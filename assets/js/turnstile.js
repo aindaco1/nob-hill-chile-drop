@@ -1,3 +1,4 @@
+import { turnstileOptions } from './turnstile-options.js';
 import { request } from './api.js';
 
 let scriptPromise;
@@ -29,12 +30,12 @@ export function setupTurnstile(form, action) {
   const failed = () => { token = ''; say('The security check could not finish. Please retry.'); retry.hidden = false; return true; };
   function render() {
     if (!active || !api || !sitekey || !container.getBoundingClientRect().width) return;
-    const next = container.getBoundingClientRect().width < 300 ? 'compact' : 'flexible';
-    if (widget !== undefined && size === next) return;
+    const options = turnstileOptions(container);
+    if (widget !== undefined && size === options.size) return;
     if (widget !== undefined) api.remove(widget);
-    size = next; wrapper.dataset.size = size; pending(); retry.hidden = true;
+    size = options.size; wrapper.dataset.size = size; pending(); retry.hidden = true;
     widget = api.render(container, {
-      sitekey, action, theme: 'dark', size, 'response-field': false,
+      sitekey, action, theme: 'dark', ...options, 'response-field': false,
       callback: value => { token = value; say('Security check complete.'); retry.hidden = true; },
       'expired-callback': pending, 'timeout-callback': failed, 'error-callback': failed,
       'refresh-expired': 'auto'
