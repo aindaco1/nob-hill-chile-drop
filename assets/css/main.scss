@@ -353,8 +353,7 @@ nav [aria-current=page]{color:var(--lime);text-decoration:underline}
 .security-check{min-width:0;max-width:100%;padding:12px;border:1px solid #596766;border-radius:4px;background:var(--ink);color:var(--white);display:grid;gap:.5rem}
 .security-check__label{font-weight:700;font-size:1rem}
 .security-check__status{font-size:1rem;line-height:1.5;overflow-wrap:anywhere}
-.security-check [data-turnstile-widget]{min-width:0;width:100%;min-height:65px}
-.security-check[data-size=compact] [data-turnstile-widget]{min-height:140px}
+.security-check [data-turnstile-widget]{min-width:0;width:min(100%,300px);line-height:0;text-align:center}
 .security-check__retry{justify-self:start;min-height:44px;background:transparent;color:var(--lime);border:0;padding:.25rem 0;font:inherit;text-decoration:underline}
 
 .public-share {

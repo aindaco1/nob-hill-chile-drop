@@ -5,8 +5,14 @@
   <p class="form-status" data-door-admin-status role="status" tabindex="-1"></p>
   <form class="form-stack" data-door-settings>
     <label class="consent"><input type="checkbox" name="admissionOpen"><span>Open volunteer check-in (after results are published)</span></label>
-    <label class="field" for="selected-cutoff">Release unused selected reservations at<input id="selected-cutoff" name="selectedCutoff" type="datetime-local"><small>Mountain Time (Albuquerque). Leave blank until decided; waitlist check-in stays closed until a cutoff is set and reached.</small></label>
-    <p class="small">After the cutoff, unused selected reservations are released and all new admissions depend on available space. The guest pass shows the current cutoff; changing it does not send an update email.</p>
+    <div class="field">
+      <label for="selected-cutoff">Release unused reservations at</label>
+      <input id="selected-cutoff" name="selectedCutoff" type="datetime-local"
+        min="2026-12-31T00:00" max="2027-01-01T23:59" aria-describedby="cutoff-help">
+      <small id="cutoff-help">Dec 31 or Jan 1, Albuquerque time. Leave blank to keep waitlist check-in closed.</small>
+    </div>
+    <p class="small" data-cutoff-summary role="status"></p>
+    <p class="small">After the cutoff, everyone needs an available spot. Saving updates the guest pass without sending an email.</p>
     <button type="submit" class="button button--lime">Save door settings</button>
   </form>
   <div class="dashboard-toolbar"><a class="button button--outline" href="{{ '/check-in/' | relative_url }}">Open volunteer scanner ↗</a><button class="button button--outline" data-refresh-door>Refresh admission count</button></div>

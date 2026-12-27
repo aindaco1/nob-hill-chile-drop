@@ -338,3 +338,37 @@ test('organizer controls cutoff in Mountain Time, volunteer access and an initia
     expect(s.errors).toEqual([]);
   } finally { s.f.close(); }
 });
+
+test.describe('New Year door settings', () => {
+  test.use({ timezoneId: 'Asia/Tokyo', reducedMotion: 'reduce' });
+  test('shows the saved Albuquerque cutoff and rejects dates outside the event', async ({ page }) => {
+    const s = await setup(page);
+    try {
+      await page.goto(`${s.base}/admin/`);
+      await page.evaluate(token => sessionStorage.setItem('chile-drop-admin-session',token),s.admin);
+      await page.reload();
+      const field = page.locator('#selected-cutoff');
+      const current = page.locator('[data-cutoff-summary]');
+      const save = page.locator('[data-door-settings] button[type=submit]');
+      await expect(current).toContainText('No cutoff');
+      for (const value of ['2026-12-30T23:59','2027-01-02T00:00']) {
+        await field.fill(value);
+        expect(await field.evaluate(input => input.checkValidity())).toBe(false);
+        await save.click();
+        await expect(field).toBeFocused();
+      }
+      for (const [value, display, time] of [
+        ['2026-12-31T23:59', /Dec 31, 2026.*11:59 PM MST/, '2027-01-01T06:59Z'],
+        ['2027-01-01T00:00', /Jan 1, 2027.*12:00 AM MST/, '2027-01-01T07:00Z'],
+        ['', /No cutoff/, null],
+      ]) {
+        await field.fill(value);
+        await save.click();
+        await expect(current).toContainText(display);
+        await expect(field).toHaveValue(value);
+        expect(s.f.DB.prepare('SELECT selected_cutoff_at FROM door_settings').first().selected_cutoff_at).toBe(time ? Date.parse(time) : null);
+      }
+      expect(s.errors).toEqual([]);
+    } finally { s.f.close(); }
+  });
+});

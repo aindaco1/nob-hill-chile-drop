@@ -14,6 +14,8 @@ for (const family of ['barlow-condensed', 'dm-sans']) {
   await copyFile(`node_modules/@fontsource/${family}/LICENSE`, `assets/fonts/OFL-${family}.txt`);
 }
 await copyFile('shared/dust-wave-platform/packages/site-shell/src/header-nav-browser.js', 'assets/js/header-nav.js');
+await copyFile('shared/dust-wave-platform/packages/admin-shell/src/turnstile-browser.js', 'assets/js/turnstile-browser.js');
+await copyFile('shared/dust-wave-platform/packages/admin-shell/src/turnstile.js', 'assets/js/turnstile-options.js');
 await copyFile('shared/dust-wave-platform/packages/admin-shell/src/api-client.js', 'assets/js/api-client.js');
 await copyFile('shared/dust-wave-platform/packages/admin-shell/src/confirmation-dialog.js', 'assets/js/confirmation-dialog.js');
 await copyFile('node_modules/qrcode-generator/dist/qrcode.mjs', 'assets/js/qr-code.js');
