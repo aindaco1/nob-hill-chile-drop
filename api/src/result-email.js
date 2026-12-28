@@ -50,21 +50,24 @@ export function resultMessage({ name, group_size: size, status }, passUrl, cutof
   }
 
   add(`Hi ${name},`);
-  const checkPass = 'Check your pass before you head out.';
-  const deadline = cutoff ? `The reservation cutoff is ${cutoff}.` : 'We’ll post the reservation cutoff there once we’ve set it.';
   if (selected) {
     const who = party[0].toUpperCase() + party.slice(1);
     add(`We drew your name! ${who} get to watch the chile drop up close at ${venue} this New Year’s Eve. Admission is free.`);
     lead(`${date} · Doors open at ${opens}.`, `${venue} · ${address.street}, ${address.city}`);
     if (!solo) add(`Pick a place to meet before you get in line. One QR code covers ${party}, so you’ll need to check in together.`);
-    lead(checkPass, `${deadline} Check in before then to keep your ${solo ? 'spot' : 'spots'}. After that, we can only let you in if there’s room for ${party}.`);
+    const spots = solo ? 'spot' : 'spots';
+    const reminder = cutoff ? 'Check your pass for updates before you head out.'
+      : 'We’ll post the time on your pass once we’ve set it, so take a look before you head out.';
+    lead(`We’re saving your ${spots}.`, `Please check in before ${cutoff || 'the reservation cutoff'}. ${reminder}`);
+    lead('Running late?', `At the cutoff, we’ll release any unclaimed spots and start letting people in from the waitlist as space allows. You can still get in with the same pass if there’s room for ${party}.`);
   } else {
     add(`${solo ? 'You weren’t' : 'Your group of ' + count + ' wasn’t'} selected for the Hot Spot, but we’d still love to count down with you in Nob Hill on ${date}.`);
-    lead('You can watch the chile drop at midnight for free', 'from the public viewing areas. No ticket or QR code needed.');
+    heading('Where to watch for free');
+    add(`You can watch the chile drop at midnight from the public viewing areas along Central Avenue in front of ${venue} or on the adjacent streets. No ticket or QR code needed.`);
     heading('Want to try for the Hot Spot?');
-    add(`The Hot Spot opens at ${opens} at ${venue}, ${address.street}. We can only let people in from the waitlist after we release unused reservations.`);
-    lead(checkPass, deadline);
-    add(`After the cutoff, come to the door${solo ? '' : ' together'} and show your code to a volunteer. If there’s room for ${party}, we can check you in for free.`);
+    add(`The Hot Spot opens at ${opens} at ${venue}, ${address.street}. We’ll hold spots for selected guests until the reservation cutoff.`);
+    lead('Check your pass before you head out.', cutoff ? `The reservation cutoff is ${cutoff}.` : 'We’ll post the cutoff time there once we’ve set it.');
+    lead('After the cutoff,', `we’ll offer any unclaimed spots to people on the waitlist. Come to the door${solo ? '' : ' together'} and show your waitlist QR code to a volunteer. If there’s room for ${party}, we can check you in for free.`);
   }
 
   const label = `HOT SPOT ${selected ? 'ADMISSION' : 'WAITLIST'} · ${solo ? '1 PERSON' : 'GROUP OF ' + size}`;

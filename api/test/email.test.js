@@ -101,6 +101,7 @@ test('result emails adapt to party size and the Mountain Time cutoff without sha
   f.env.PUBLIC_SITE_URL = 'https://example.test/chile/';
   const entry = { id: crypto.randomUUID(), preview_id: crypto.randomUUID(), name: 'Test Guest', email: 'guest@example.test' };
   const cutoff = Date.parse('2027-01-01T05:45:00Z');
+  const deadline = 'December 31 at 10:45 PM MST';
   const rules = 'https://example.test/chile/hot-spot-rules/';
   for (const status of ['selected', 'waitlisted']) {
     for (const size of [1, 2, 3, 4, 5, 6, 7, 8]) {
@@ -109,8 +110,19 @@ test('result emails adapt to party size and the Mountain Time cutoff without sha
         const label = size === 1 ? '1 PERSON' : `GROUP OF ${size}`;
         for (const body of [result.text, result.html]) {
           assert.ok(body.includes(label));
-          assert.equal(body.includes('December 31 at 10:45 PM MST'), Boolean(time));
+          const arrival = body.slice(0, body.indexOf(label));
+          assert.equal(arrival.includes(deadline), Boolean(time));
           assert.equal(/haven’t set|once we’ve set/.test(body), !time);
+          if (status === 'selected') {
+            assert.ok(arrival.includes(`check in before ${time ? deadline : 'the reservation cutoff'}`));
+            assert.match(arrival, /waitlist.*same pass.*room for/is);
+          } else {
+            // The public directions can be shared without a guest name, pass or cutoff.
+            const viewing = arrival.slice(arrival.indexOf('Where to watch'), arrival.indexOf('Want to try'));
+            assert.match(viewing, /Central Avenue.*Hotel Zazz.*adjacent streets.*No ticket or QR/is);
+            assert.doesNotMatch(viewing, /#ticket=|cid:group-qr|Test Guest|cutoff|MST/i);
+            assert.match(arrival, /after the cutoff.*waitlist QR.*room for/is);
+          }
           if (size === 1) assert.doesNotMatch(body, /your group|group of|together|wristbands/i);
           if (size === 2) assert.match(body, /both of you/i);
           if (size > 1) assert.match(body, /together/);
