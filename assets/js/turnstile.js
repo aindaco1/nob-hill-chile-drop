@@ -1,5 +1,5 @@
 import { turnstileOptions } from './turnstile-options.js';
-import { request } from './api.js';
+import { request, status } from './api.js';
 
 let scriptPromise;
 function loadScript() {
@@ -25,46 +25,58 @@ export function setupTurnstile(form, action) {
   const feedback = wrapper.querySelector('[data-turnstile-status]');
   const retry = wrapper.querySelector('[data-turnstile-retry]');
   let api, widget, sitekey, token = '', size, starting = false, active = false;
-  const say = text => { feedback.textContent = text; };
-  const pending = () => { token = ''; say('Complete the security check before submitting.'); };
-  const failed = () => { token = ''; say('The security check could not finish. Please retry.'); retry.hidden = false; return true; };
+  const prompt = 'Complete the security check before submitting.';
+  function say(text, kind = 'info') {
+    status(feedback, text, kind);
+    retry.hidden = kind !== 'error';
+  }
+  const pending = () => { token = ''; say('Checking…'); };
+  const failed = () => { token = ''; say('The security check could not finish. Please retry.', 'error'); return true; };
   function render() {
     if (!active || !api || !sitekey || !container.getBoundingClientRect().width) return;
     const options = turnstileOptions(container);
     if (widget !== undefined && size === options.size) return;
     if (widget !== undefined) api.remove(widget);
-    size = options.size; wrapper.dataset.size = size; pending(); retry.hidden = true;
+    size = options.size; wrapper.dataset.size = size; pending();
     widget = api.render(container, {
       sitekey, action, theme: 'dark', ...options, 'response-field': false,
-      callback: value => { token = value; say('Security check complete.'); retry.hidden = true; },
+      'before-interactive-callback': () => say(prompt),
+      callback: value => { token = value; say('Security check complete.', 'success'); },
       'expired-callback': pending, 'timeout-callback': failed, 'error-callback': failed,
       'refresh-expired': 'auto'
     });
   }
-  const observer = new ResizeObserver(() => { try { render(); } catch { failed(); } });
+  const observer = new ResizeObserver(([entry]) => {
+    // Cloudflare can keep its own success badge after a manual check.
+    wrapper.toggleAttribute('data-empty', entry.contentRect.height === 0);
+    try { render(); } catch { failed(); }
+  });
   async function start(config) {
     if (starting || active) return;
-    starting = true; retry.hidden = true; say('Loading security check…');
+    starting = true; say('Loading security check…');
+    observer.observe(wrapper);
     try {
       config ||= await request('/api/config');
       if (!config.turnstileSiteKey) throw new Error('Security verification is unavailable. Please retry in a moment.');
       sitekey = config.turnstileSiteKey;
       api = await loadScript(); active = true;
-      observer.observe(container); render();
-    } catch (error) { active = false; say(error.message); retry.hidden = false; }
+      render();
+    } catch (error) { active = false; say(error.message, 'error'); }
     finally { starting = false; }
   }
   function reset() {
-    token = '';
-    if (widget !== undefined) { pending(); retry.hidden = true; try { api.reset(widget); } catch { failed(); } }
+    pending();
+    if (widget !== undefined) { try { api.reset(widget); } catch { failed(); } }
   }
   retry.addEventListener('click', () => { if (widget !== undefined) reset(); else start(); });
   return {
     start, reset,
     token() {
-      if (!token || (widget !== undefined && api.isExpired(widget))) {
-        token = ''; wrapper.scrollIntoView({ block: 'center', behavior: 'auto' });
-        throw new Error('Complete the security check before submitting.');
+      if (token && api.isExpired(widget)) pending();
+      if (!token) {
+        if (!wrapper.offsetHeight) throw new Error('Please wait for the security check and try again.');
+        wrapper.scrollIntoView({ block: 'center', behavior: 'auto' });
+        throw new Error(prompt);
       }
       return token;
     }

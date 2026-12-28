@@ -142,6 +142,7 @@ Keep public pages crawlable and private pages `noindex`/outside the sitemap. Val
 | Change | Files/checks |
 | --- | --- |
 | Copy, hours, venue, navigation, FAQ | `_data/event.yml`; inspect rendered page and rules/hours includes |
+| Footer social links | Edit the URLs in `_data/event.yml`. Check that social navigation wraps independently of the legal links. |
 | Partners | Edit the ordered `partners` list in [event.yml](../_data/event.yml). Each entry needs a display `name`, an HTTPS `url` and a `logo` filename without the extension. Store the supplied logo as a metadata-free WebP in [assets/partners/](../assets/partners/). Check the link and logo on the dark background. |
 | New date/edition/venue | Also search `api/src/worker.js`, `api/src/mail.js`, `api/src/email-templates.js`, `api/src/tickets.js`, `scripts/prepare-assets.mjs`, `_config.yml`, rules, tests and docs for old values |
 | Drawing rules | Public rules/FAQ/form, Worker consent version and validation, algorithm/tests, API and Drawing guides must agree |
@@ -221,7 +222,9 @@ Use synthetic `SUPER_ADMIN_EMAILS` in the isolated fixture. Cover anonymous, ent
 
 ## Turnstile checks
 
-The native module `assets/js/turnstile.js` renders the official widget with Admin Shell’s interaction-only options. Successful background checks need no reserved widget height. Preserve the native iframe and focus behavior: dark theme, flexible size at container widths of at least 300px, compact below 300px. Never scale or clip the iframe to fake narrow-screen support. A ResizeObserver re-renders only when crossing that boundary, clearing the old token. Test keyboard interaction, reduced motion, 320×568/375×667, desktop/tablet and 200% text. Social URLs belong in event YAML; the footer's social navigation wraps independently of the legal links.
+The native module `assets/js/turnstile.js` uses Admin Shell’s interaction-only options for entry and staff sign-in. Background checks leave the usual single gap before Submit. The live region announces progress and completion to screen readers. Show the native challenge when needed, and keep errors and Retry visible. Cloudflare can leave a success badge after a manual check.
+
+Keep the host measurable even when empty. The shared ResizeObserver uses the wrapper’s height for spacing and re-renders only when the host crosses the 300px threshold between flexible and compact sizes, clearing the old token. Preserve the dark theme, native iframe and keyboard focus. Never scale or clip the iframe. Check automatic, interactive and failed verification on desktop, tablet, 320×568 and 375×667, including reduced motion and 200% text.
 
 `api/test/turnstile.test.js` exercises actual Worker routes against isolated SQLite with a stubbed Siteverify transport. `tests/e2e/turnstile.spec.js` covers the frontend/Worker contract, token expiry/reset, blocked-script retry, API network failure, responsive widgets and absence of the script from authenticated staff pages. `turnstile-mock.js` is a deterministic provider stand-in, not proof of real Cloudflare rendering/verification. The API fixture supplies synthetic valid challenges for existing tests; pass `autoChallenge: false` for strict browser-contract tests or an explicit `turnstileToken` property for missing/invalid cases.
 

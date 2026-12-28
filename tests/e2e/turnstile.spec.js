@@ -38,6 +38,27 @@ async function challenge(page, command) {
     window.__turnstileTest[command](id);
   }, command);
 }
+async function expectSubmitGap(form, previous) {
+  const gap = await form.evaluate(el => parseFloat(getComputedStyle(el).rowGap));
+  const above = await form.locator(previous).boundingBox();
+  const submit = await form.locator('button[type=submit]').boundingBox();
+  expect(submit.y - above.y - above.height).toBeCloseTo(gap, 0);
+}
+
+test('automatic verification leaves only the normal gap between consent and submit', async ({ page }) => {
+  const { f } = await setup(page);
+  try {
+    await page.goto('./#hot-spot');
+    const check = page.locator('[data-security-check]');
+    await expect(check.getByRole('status')).toHaveText('Security check complete.');
+    await expect(check).toBeHidden();
+    const form = page.locator('[data-entry-form]');
+    const consent = form.getByRole('link', { name: 'Recording notice' });
+    await consent.focus(); await page.keyboard.press('Tab');
+    await expect(form.getByRole('button', { name: 'Enter the free drawing' })).toBeFocused();
+    await expectSubmitGap(form, 'label:has([name=mediaConsent])');
+  } finally { f.close(); }
+});
 
 for (const item of forms) test(`${item.action}: requires a challenge, handles expiry, submits a verified token and refreshes after success`, async ({ page }) => {
   const { f, submissions } = await setup(page, { autoSolve: false });
@@ -47,8 +68,12 @@ for (const item of forms) test(`${item.action}: requires a challenge, handles ex
     await page.locator(`${item.form} button[type=submit]`).click();
     await expect(page.locator(item.status)).toContainText('Complete the security check');
     expect(submissions).toHaveLength(0);
-    await challenge(page, 'solve'); await challenge(page, 'expire');
+    await challenge(page, 'solve');
+    await expectSubmitGap(page.locator(item.form), '[data-turnstile-widget]');
+    await challenge(page, 'expire');
+    await expect(page.locator('[data-security-check]')).toBeHidden();
     await page.locator(`${item.form} button[type=submit]`).click();
+    await expect(page.locator(item.status)).toContainText('Please wait for the security check');
     expect(submissions).toHaveLength(0);
     await challenge(page, 'solve');
     await page.locator(`${item.form} button[type=submit]`).click();
@@ -56,7 +81,8 @@ for (const item of forms) test(`${item.action}: requires a challenge, handles ex
     expect(submissions).toHaveLength(1);
     expect(submissions[0].body.turnstileToken).toMatch(new RegExp(`^test:${item.action}:`));
     expect(f.DB.prepare('SELECT COUNT(*) AS n FROM outbox').first().n).toBe(1);
-    await expect(page.locator('[data-turnstile-status]')).toHaveText('Complete the security check before submitting.');
+    await expect(page.locator('[data-turnstile-status]')).toContainText('Complete the security check');
+    await expect(page.locator('[data-turnstile-widget] iframe')).toBeVisible();
     await expect(page.locator(`${item.form} button[type=submit]`)).toBeEnabled();
   } finally { f.close(); }
 });
@@ -86,6 +112,7 @@ test('blocked scripts and challenge errors provide keyboard-accessible recovery 
     await page.goto('./admin/'); await fill(page, forms[1]);
     const retry = page.getByRole('button', { name: 'Retry security check' });
     await expect(retry).toBeVisible();
+    await expect(page.locator('[data-turnstile-status]')).toBeVisible();
     await page.locator('[data-admin-login] button[type=submit]').click();
     expect(submissions).toHaveLength(0);
     await mockTurnstile(page, { autoSolve: false });
@@ -94,11 +121,12 @@ test('blocked scripts and challenge errors provide keyboard-accessible recovery 
     await challenge(page, 'error'); await expect(retry).toBeVisible();
     await retry.click(); await challenge(page, 'solve');
     await expect(page.locator('[data-turnstile-status]')).toHaveText('Security check complete.');
+    await expect(retry).toBeHidden();
   } finally { f.close(); }
 });
 
 test('three widgets reflow on small phones, enlarged text, desktop and resize; footer links remain usable', async ({ page }) => {
-  const { f } = await setup(page);
+  const { f } = await setup(page, { autoSolve: false });
   try {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const item of forms) {

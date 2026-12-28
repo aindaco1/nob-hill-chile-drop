@@ -407,6 +407,11 @@ test('compact drawing field pairs wrap on narrow cards and enlarged text with ke
       expect(first.height).toBeGreaterThanOrEqual(48);expect(second.height).toBeGreaterThanOrEqual(48);
     }
     await applyTextScale(page,200);
+    const label=await form.locator('button[type=submit]').evaluate(button=>{
+      const range=document.createRange();range.selectNodeContents(button.firstChild);
+      return {lines:range.getClientRects().length,words:range.toString().trim().split(/\s+/).length};
+    });
+    expect(label.lines,'drawing button should wrap at whole words').toBeLessThanOrEqual(label.words);
     for(const [a,b] of [['email','groupSize'],['city','stateProvince']]){
       const first=await form.locator(`[name=${a}]`).boundingBox(),second=await form.locator(`[name=${b}]`).boundingBox();expect(second.y).toBeGreaterThan(first.y+first.height);
     }
