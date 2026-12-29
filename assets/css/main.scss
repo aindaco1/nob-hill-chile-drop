@@ -39,6 +39,15 @@ $space-md: 24px;
 // Let content reflow when readers enlarge text, including grid and flex children.
 .site-header{flex-wrap:wrap}
 .consent>span,.hero__details>span{min-width:0;overflow-wrap:anywhere}
+#draw-status{margin-bottom:1.25rem;padding:1rem;overflow-wrap:anywhere}
+#draw-status strong{display:block;color:var(--lime);margin-bottom:.25rem}
+#draw-status a{display:block;width:fit-content;color:var(--blue);margin-top:.25rem}
+@media(max-width:540px){
+  .drawing-panel{margin-inline:calc(4vw - var(--gutter));padding-inline:3vw}
+  .drawing-panel h2{font-size:clamp(2rem,12vw,2.5rem)}
+  .drawing-panel .button{width:100%;padding-inline:3vw}
+  #draw-status{padding-inline:3vw}
+}
 h1,h2,h3,.text-link,.button{overflow-wrap:anywhere}
 .hot-spot__inner>*,.visit>*,.faq>*,.film__inner>*,.venue>*,.site-footer>*{min-width:0}
 .field{min-width:0;overflow-wrap:anywhere}

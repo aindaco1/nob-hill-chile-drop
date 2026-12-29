@@ -40,12 +40,14 @@ The [organizer desk](https://chiledrop.com/admin/) accepts protected configured 
 | Step | Action and consequence |
 | --- | --- |
 | Review entries | Sign in, inspect verified group/guest totals, paginate entries and review email queue counts. CSV export includes personal data. |
-| Set capacity and close entry | Save the intended capacity and turn off registration. This prevents new registration, edits and first verification. You may reopen **only before preparation**. |
-| Prepare drawing | Confirm the locking notice, then prepare. This immediately saves the random order and capacity and prevents reopening/capacity changes. It is not a disposable preview. |
+| Set capacity and close entry | Under **Registration**, verify the capacity, uncheck **Accept free group entries**, then choose **Save registration settings**. This stops new entries, edits and first-time verification. You may reopen **only before preparation**. |
+| Prepare drawing | Under **Run the drawing**, check that registration is closed and the saved capacity is correct. Check the locking notice to enable **Prepare drawing**. Clicking it permanently fixes the random order and locks registration and capacity. |
 | Review fixed result | Review selected/waitlisted totals and unused capacity. Repeating preparation returns the same saved order. The API preview response contains the private rank details; the UI shows totals. |
 | Commit drawing | Saves results from that exact prepared preview; guests still cannot see them and winner notifications have not been queued. Repeating the same commit is idempotent. |
 | Publish | Confirm the publication notice. This exposes private results to entrants and public counts, and atomically queues selected and waitlisted group notifications with QR codes. It does not wait for delivery. Repeating publish does not queue duplicates. |
 | Follow through | Check queue/provider status and set the reservation cutoff, approve volunteers and open check-in at the event. Follow [Check-in](CHECK_IN.md) for QR verification and explicit whole-group admission. |
+
+If **Prepare drawing** is disabled, read the status above it. Admins and super admins both need saved, closed registration and at least one verified group. Unsaved settings block preparation and clear the confirmation. If someone else changed the settings, use **Refresh** to reload the saved values before confirming.
 
 Prepare, commit and publish are separate deliberate steps. Nothing schedules or automatically runs the drawing. The configured cron only dispatches mail, cleans expired auth/rate-limit records and queues weekly reports. Closing registration does not cancel a valid already-verified owner's access.
 

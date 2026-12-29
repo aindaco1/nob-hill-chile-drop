@@ -86,3 +86,92 @@ test('a late admin roster response cannot restore access controls after sign-out
     await expect(page.locator('[data-admin-access-list]')).toBeEmpty();
   } finally { release(); await page.unrouteAll({ behavior:'wait' }); f.close(); }
 });
+
+test('a super admin must save closure and confirm the current capacity before preparing once', async ({ page }) => {
+  const { f, login } = await setup(page);
+  const registration = page.getByLabel('Accept free group entries');
+  const capacity = page.getByLabel('Hot Spot capacity');
+  const save = page.getByRole('button', { name: 'Save registration settings' });
+  const panel = page.getByRole('region', { name: 'Run the drawing' });
+  const guidance = panel.getByRole('status');
+  const confirm = panel.getByRole('checkbox', { name: /preparing locks/ });
+  const prepare = panel.getByRole('button', { name: 'Prepare drawing' });
+  const commit = panel.getByRole('button', { name: 'Commit reviewed result' });
+  const publish = panel.getByRole('button', { name: /Publish results/ });
+  const requests = [];
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith('/api/admin/draw/')) requests.push(path);
+  });
+  try {
+    f.seedEntry(4);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await login(owner);
+    await expect(guidance).toContainText('Registration is open');
+    await expect(confirm).toBeHidden();
+    await expect(prepare).toBeDisabled();
+    await capacity.fill('12');
+    const link = guidance.getByRole('link');
+    await link.focus();
+    await page.keyboard.press('Enter');
+    await expect(registration).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(guidance).toContainText('Save registration settings');
+    await expect(prepare).toBeDisabled();
+    await link.click();
+    await expect(save).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(guidance).toContainText('Registration is closed');
+    await expect(guidance).toContainText('12');
+    await expect(prepare).toBeDisabled();
+    await confirm.check();
+    await expect(prepare).toBeEnabled();
+    await capacity.fill('10');
+    await expect(prepare).toBeDisabled();
+    await expect(confirm).toBeHidden();
+    await capacity.fill('12');
+    await expect(confirm).not.toBeChecked();
+    await expect(prepare).toBeDisabled();
+    await confirm.focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('Tab');
+    await expect(prepare).toBeFocused();
+    expect(requests).toEqual([]);
+    await page.keyboard.press('Enter');
+    await expect(guidance).toContainText('4 guests');
+    await expect(save).toBeDisabled();
+    await expect(commit).toBeEnabled();
+    await expect(publish).toBeDisabled();
+    expect(requests).toEqual(['/api/admin/draw/preview']);
+    expect(f.DB.prepare('SELECT capacity FROM draw_preview').first().capacity).toBe(12);
+    expect(f.DB.prepare('SELECT 1 FROM drawing').first()).toBeNull();
+    expect(f.calls).toHaveLength(0);
+  } finally { await page.unrouteAll({ behavior: 'wait' }); f.close(); }
+});
+
+test('pending and failed registration saves keep preparation blocked, as does an empty verified list', async ({ page }) => {
+  const { f, login } = await setup(page);
+  const pending = Promise.withResolvers();
+  const save = page.getByRole('button', { name: 'Save registration settings' });
+  const prepare = page.getByRole('button', { name: 'Prepare drawing' });
+  try {
+    f.seedEntry(2, false);
+    await login(f.env.ADMIN_EMAILS);
+    await page.route(`${api}/api/admin/settings`, async route => {
+      await pending.promise;
+      await route.abort();
+    }, { times: 1 });
+    await page.getByLabel('Accept free group entries').uncheck();
+    await save.click();
+    await expect(save).toBeDisabled();
+    await expect(prepare).toBeDisabled();
+    pending.resolve();
+    await expect(page.locator('[data-settings-status]')).toBeFocused();
+    await expect(page.getByLabel('Accept free group entries')).not.toBeChecked();
+    await expect(prepare).toBeDisabled();
+    await save.click();
+    await expect(page.locator('#draw-status')).toContainText('No verified groups');
+    await expect(prepare).toBeDisabled();
+    await expect(page.locator('[data-confirm-draw]')).toBeHidden();
+  } finally { pending.resolve(); await page.unrouteAll({ behavior: 'wait' }); f.close(); }
+});

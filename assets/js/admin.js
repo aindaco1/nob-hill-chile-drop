@@ -9,6 +9,9 @@ const login = find('[data-admin-login]');
 const security = setupTurnstile(login, 'admin_login');
 const dashboard = find('[data-admin-dashboard]');
 const settingsForm = find('[data-settings]');
+const settingsStatus = find('[data-settings-status]');
+const confirmDraw = find('[data-confirm-draw]');
+const prepareButton = find('[data-preview]');
 const displayForm = find('[data-display-settings]');
 const key = 'chile-drop-admin-session';
 let session = sessionStorage.getItem(key) || '';
@@ -24,6 +27,50 @@ function signout() {
   else security.start();
 }
 function stat(label, value) {const box=document.createElement('div');box.className='dashboard-stat';const number=document.createElement('strong');number.textContent=value;const text=document.createElement('span');text.textContent=label;box.append(number,text);return box;}
+function drawStatus(state, detail = '', target) {
+  find('[data-draw-state]').textContent = state;
+  find('[data-draw-summary]').textContent = detail;
+  const link = find('[data-draw-settings]');
+  link.hidden = !target;
+  if (target) link.href = target;
+}
+function renderPreparation() {
+  const { settings, counts, preview, drawing } = snapshot;
+  const { registrationOpen, capacity } = settingsForm.elements;
+  const changed = registrationOpen.checked !== settings.registrationOpen || capacity.valueAsNumber !== settings.capacity;
+  const saving = settingsForm.hasAttribute('aria-busy');
+  const preparing = prepareButton.hasAttribute('aria-busy');
+  for (const control of settingsForm.elements) control.disabled = settings.locked || saving || preparing;
+  let ready = false;
+
+  if (preparing) {
+    drawStatus(preview ? 'Loading the fixed drawing…' : 'Preparing the drawing…');
+  } else if (preview) {
+    const state = drawing?.publishedAt ? 'Results published.' : drawing ? 'Result committed. Results are still private.' : 'Random order fixed. Review the totals before committing.';
+    drawStatus(state, `${preview.selectedOrders} selected groups / ${preview.selectedPeople} guests. ${preview.waitlistedOrders} groups waitlisted. ${preview.unusedCapacity} spaces unfilled.`);
+  } else if (settings.locked || drawing) {
+    drawStatus('Drawing locked.', 'Refresh the desk to see the saved result.');
+  } else if (saving) {
+    drawStatus('Saving registration settings…');
+  } else if (settings.registrationOpen && registrationOpen.checked) {
+    drawStatus('Registration is open.', 'Uncheck “Accept free group entries” and choose “Save registration settings”.', '#registration-open');
+  } else if (settings.registrationOpen) {
+    drawStatus('Registration is still open.', 'Choose “Save registration settings” to close it.', '#save-registration');
+  } else if (changed) {
+    drawStatus('Unsaved registration changes.', 'Save or undo your changes before preparing the drawing.', '#save-registration');
+  } else if (!counts.verifiedOrders) {
+    drawStatus('No verified groups.', 'The drawing needs at least one verified group.');
+  } else {
+    ready = true;
+    const capacityNote = `Saved capacity is ${settings.capacity.toLocaleString('en-US')}.`;
+    if (confirmDraw.checked) drawStatus('Ready to prepare.', capacityNote);
+    else drawStatus('Registration is closed.', `${capacityNote} Check the box below to enable “Prepare drawing”.`);
+  }
+  find('[data-draw-consent]').hidden = !ready;
+  if (!ready) confirmDraw.checked = false;
+  prepareButton.textContent = preview ? 'Review fixed drawing' : 'Prepare drawing';
+  prepareButton.disabled = preparing || (preview ? Boolean(drawing) : !ready || !confirmDraw.checked);
+}
 function render(data) {
   snapshot=data; dashboard.hidden=false;login.hidden=true;
   adminAccess.setViewer(data.viewer);
@@ -31,17 +78,15 @@ function render(data) {
   settingsForm.elements.capacity.value=data.settings.capacity;
   settingsForm.elements.registrationOpen.checked=data.settings.registrationOpen;
   displayForm.elements.heroMedia.value=data.settings.heroMedia || 'animation';
-  for(const control of settingsForm.elements) control.disabled=data.settings.locked;
-  find('[data-settings-note]').textContent=data.settings.locked?'The drawing has been prepared. Entry and capacity are locked.':'Open or close entry here. The drawing is always manual.';
-  find('[data-preview]').disabled=data.settings.registrationOpen||Boolean(data.drawing);
-  find('[data-preview]').textContent=data.preview?'Review fixed drawing':'Prepare drawing';
-  find('[data-draw-consent]').hidden=Boolean(data.preview)||Boolean(data.drawing);
+  find('[data-settings-note]').textContent = data.settings.locked
+    ? 'The drawing has been prepared. Entry and capacity are locked.'
+    : 'Closing registration stops new entries, edits and first-time email verification. You can reopen registration until you prepare the drawing.';
+  status(settingsStatus, '');
+  confirmDraw.checked = false;
+  renderPreparation();
   find('[data-commit]').disabled=!data.preview||Boolean(data.drawing);
   find('[data-publish]').disabled=!data.drawing||Boolean(data.drawing.publishedAt);
   find('[data-publish-consent]').hidden=!data.drawing||Boolean(data.drawing.publishedAt);
-  const summary=find('[data-draw-summary]');
-  summary.hidden=!data.preview;
-  if(data.preview){const p=data.preview;summary.textContent=`${p.selectedOrders} selected groups / ${p.selectedPeople} guests. ${p.waitlistedOrders} groups waitlisted. ${p.unusedCapacity} spaces unfilled. ${data.drawing?(data.drawing.publishedAt?'Results published.':'Result committed; emails have not been published.'):'Random order is fixed. Review before committing.'}`;}
   const body=find('[data-entries]');body.replaceChildren();
   for(const entry of data.entries){const row=document.createElement('tr');for(const value of [entry.name,entry.email,[entry.city,entry.stateProvince,entry.country].filter(Boolean).join(', '),entry.groupSize,entry.status.replaceAll('_',' ')]){const cell=document.createElement('td');cell.textContent=value;row.append(cell);}body.append(row);}
   find('[data-pagination]').textContent=data.total?`${offset+1}–${Math.min(offset+data.entries.length,data.total)} of ${data.total} groups`:'No entries yet.';
@@ -65,7 +110,29 @@ login.addEventListener('submit', event => {
     finally { if (attempted) security.reset(); }
   });
 });
-settingsForm.addEventListener('submit',event=>{event.preventDefault();withSubmit(settingsForm,async()=>{try{await request('/api/admin/settings',{method:'PATCH',body:{registrationOpen:settingsForm.elements.registrationOpen.checked,capacity:Number(settingsForm.elements.capacity.value)}},session);await refresh();status(feedback,'Registration settings saved.','success');}catch(error){status(feedback,message(error),'error');}});});
+settingsForm.addEventListener('input', () => {
+  status(settingsStatus, '');
+  renderPreparation();
+});
+confirmDraw.addEventListener('change', renderPreparation);
+settingsForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const { registrationOpen, capacity } = settingsForm.elements;
+  const body = { registrationOpen: registrationOpen.checked, capacity: capacity.valueAsNumber };
+  await withSubmit(settingsForm, async () => {
+    status(settingsStatus, '');
+    renderPreparation();
+    try {
+      await request('/api/admin/settings', { method: 'PATCH', body }, session);
+      await refresh();
+      status(settingsStatus, 'Registration settings saved.', 'success');
+    } catch (error) {
+      status(settingsStatus, message(error), 'error');
+      settingsStatus.focus();
+    }
+  });
+  if (snapshot) renderPreparation();
+});
 displayForm.addEventListener('submit', event => {
   event.preventDefault();
   withSubmit(displayForm, async () => {
@@ -83,7 +150,17 @@ displayForm.addEventListener('submit', event => {
 });
 find('[data-refresh]').addEventListener('click',event=>action(event.currentTarget,async()=>{status(feedback,'Entry list refreshed.','success');}));
 find('[data-admin-signout]').addEventListener('click',()=>{signout();status(feedback,'Signed out.');});
-find('[data-preview]').addEventListener('click',event=>action(event.currentTarget,async()=>{if(!snapshot.preview&&!find('[data-confirm-draw]').checked)throw new Error('Confirm that you understand preparing locks the drawing.');await request('/api/admin/draw/preview',{method:'POST',body:{}},session);status(feedback,'Random order prepared. Review the group and guest totals before committing.','success');}));
+prepareButton.addEventListener('click', async () => {
+  if (!snapshot.preview && !confirmDraw.checked) return;
+  prepareButton.setAttribute('aria-busy', 'true');
+  renderPreparation();
+  await action(prepareButton, async () => {
+    await request('/api/admin/draw/preview', { method: 'POST', body: {} }, session);
+    status(feedback, 'Random order prepared. Review the group and guest totals before committing.', 'success');
+  });
+  prepareButton.removeAttribute('aria-busy');
+  if (snapshot) renderPreparation();
+});
 find('[data-commit]').addEventListener('click',event=>action(event.currentTarget,async()=>{await request('/api/admin/draw/commit',{method:'POST',body:{previewId:snapshot.preview.previewId}},session);status(feedback,'Drawing committed. Results are not yet published.','success');}));
 find('[data-publish]').addEventListener('click',event=>action(event.currentTarget,async()=>{if(!find('[data-confirm-publish]').checked)throw new Error('Confirm that you have reviewed the result and are ready to email guests.');await request('/api/admin/draw/publish',{method:'POST',body:{}},session);status(feedback,'Results published and notification emails queued for delivery.','success');}));
 find('[data-export]').addEventListener('click',event=>action(event.currentTarget,async()=>{const csv=await request('/api/admin/entries.csv',{},session);const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='chile-drop-entries.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status(feedback,'Private guest CSV exported. Store it securely.','success');}));
