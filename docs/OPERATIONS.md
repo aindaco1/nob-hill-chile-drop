@@ -46,7 +46,7 @@ curl --fail --silent https://nob-hill-chile-drop-api.jogo.workers.dev/api/config
 curl --fail --silent --head https://chiledrop.com/
 ```
 
-Health reads D1 settings and validates the shape/presence of mail configuration. It does not send through Resend. Public config reports effective registration, capacity/lock state and published counts, not a private guest list. Refresh it instead of relying on a dated screenshot.
+Health reads D1 settings and validates the shape/presence of mail configuration. It does not send through Resend. Public config reports effective registration, capacity/lock state and whether results are published. The `results` field stays null even after publication. Check totals in the authenticated organizer desk.
 
 For CORS, inspect a read-only config response with `Origin: https://chiledrop.com`, or an OPTIONS preflight. The allow-origin response must match exactly. Check live Pages HTML/assets separately from API health. To establish real organizer access or email delivery, use an explicitly authorized controlled check and record what was observed; do not infer it from a passing build or health response.
 

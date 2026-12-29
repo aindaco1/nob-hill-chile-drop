@@ -193,6 +193,18 @@ test('admin can save or restore homepage display after drawing lock, with honest
   await expect(page.locator('[data-display-status]')).toHaveAttribute('data-kind','error');
   await expect(page.getByRole('button',{name:'Save homepage display'})).toBeEnabled();
 });
+test('publication shows a private result notice even if an older API sends counts', async ({ page }) => {
+  const config = { registrationOpen: false, resultsPublished: true, results: null };
+  await mock(page, () => config);
+  for (const results of [null, { selectedOrders: 123, selectedPeople: 456 }]) {
+    config.results = results;
+    await page.goto('./');
+    const notice = page.locator('[data-registration-status]');
+    await expect(notice).toContainText(/check your email/i);
+    await expect(notice).not.toContainText(/\d/);
+    await expect(page.locator('[data-entry-form]')).toBeHidden();
+  }
+});
 test('closed entry and network failure never show a false confirmation',async({page})=>{
   await mock(page,()=>({registrationOpen:false}));await page.goto('./');await expect(page.locator('[data-registration-status]')).toContainText('closed');await expect(page.locator('[data-entry-form]')).toBeHidden();
   await page.unroute(api+'/**');await page.route(api+'/**',route=>route.abort());await page.reload();await expect(page.locator('[data-registration-status]')).toContainText('could not reach');await expect(page.locator('[data-entry-form]')).toBeHidden();

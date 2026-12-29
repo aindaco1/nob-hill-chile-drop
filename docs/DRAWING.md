@@ -50,7 +50,7 @@ The [organizer desk](https://chiledrop.com/admin/) accepts protected configured 
 | Prepare drawing | Under **Run the drawing**, check that registration is closed and the saved capacity is correct. Check the locking notice to enable **Prepare drawing**. Clicking it permanently fixes the random order and locks registration and capacity. |
 | Review fixed result | Reload the page after additions. Review selected and combined waitlist totals, the unranked subset and unused capacity. Repeating preparation returns the same saved order. The API preview response contains the private rank details; the UI shows totals. |
 | Commit drawing | Saves the original ranked results and activates the separate waitlist for that preview. Guests still cannot see results and no result emails have been queued. Repeating the same commit is idempotent. |
-| Publish | Confirm the publication notice. This exposes private results to entrants and public counts, and atomically queues selected and waitlisted group notifications with QR codes. It does not wait for delivery. Repeating publish does not queue duplicates. |
+| Publish | Confirm the publication notice. This makes private results available and atomically queues selected and waitlisted group notifications with QR codes. It does not wait for delivery. Repeating publish does not queue duplicates. |
 | Follow through | Check queue/provider status and set the reservation cutoff, approve volunteers and open check-in at the event. Follow [Check-in](CHECK_IN.md) for QR verification and explicit whole-group admission. |
 
 If **Prepare drawing** is disabled, read the status above it. Admins and super admins both need saved, closed registration and at least one verified group. Unsaved settings block preparation and clear the confirmation. If someone else changed the settings, use **Refresh** to reload the saved values before confirming.
@@ -74,7 +74,7 @@ flowchart LR
 
 Preparation captures a settings/entry revision. The database guards against preparing from a stale revision, and commit requires that same revision with registration closed and the reviewed number of waitlist additions. Result insertion and publication mail enqueue use batches and unique IDs. Repeating calls after an uncertain HTTP response must recover the same state, not generate a new order or a new result email key.
 
-Public results contain only selected group/guest counts. Private entry status hides selected/waitlisted until publication. Admin records and CSV may show committed results before publication; treat them as private.
+The homepage tells visitors to check their email after publication. Only organizers see drawing totals. Private entry status hides selected/waitlisted until publication. Admin records and CSV may show committed results before publication. Treat them as private.
 
 ## Privacy requests and exports
 

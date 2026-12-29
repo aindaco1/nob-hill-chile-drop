@@ -19,8 +19,8 @@ try {
   if (open) security.start(config);
   const closedMessage = !compatible
     ? 'Entry is temporarily unavailable while the entry form is updated. Please refresh in a moment.'
-    : config.resultsPublished && config.results
-    ? `The drawing is complete: ${config.results.selectedOrders} groups, with ${config.results.selectedPeople} guests, were selected. Use your private entry link to see your result.`
+    : config.resultsPublished
+    ? 'The drawing is complete. Check your email for your group’s result and QR code.'
     : 'Entries are closed. Check back for drawing news.';
   status(availability, open ? 'Entries are open. Join the free drawing below.' : closedMessage, open ? 'success' : 'info');
 } catch (error) { if (initial) status(availability, message(error), 'error'); }

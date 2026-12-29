@@ -34,7 +34,7 @@ The Hot Spot offers close views, music, alcohol sales for eligible adults and a 
 | One random rank per group | A larger group gets no additional weight; this is not a per-person raffle |
 | Stop at the first whole group that does not fit | Smaller later groups do not skip ahead; unused capacity is possible |
 | Prepare once, review, commit, publish | Preparing already fixes the random order and locks registration/capacity; there is no reroll/reset endpoint |
-| Notify all selected and waitlisted groups privately | For this event, the organizer also included unverified groups on the waitlist after preparation. They get waitlist passes without a draw rank. Only selected totals are public |
+| Notify all selected and waitlisted groups privately | For this event, the organizer also included unverified groups on the waitlist after preparation. They get waitlist passes without a draw rank. Keep final group and guest totals private to organizers. |
 | Dedicated drawing service with shared Platform primitives | Store's RSVP workflow confirms admission immediately; a pending drawing entry is not an RSVP ticket |
 | Jekyll + native JS + small Worker | Preserve the existing structure and keep changes DRY and KISS |
 

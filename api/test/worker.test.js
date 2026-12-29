@@ -183,7 +183,12 @@ test('manual draw requires closure; preparation and commit are atomic and cannot
   assert.deepEqual(published.map(result => result.status), [200, 200]);
   assert.equal(f.DB.prepare("SELECT COUNT(*) AS count FROM outbox WHERE kind='winner'").first().count, preview.selectedOrders);
   const config = (await f.request('/api/config')).body;
-  assert.equal(config.results.selectedPeople, preview.selectedPeople);
+  assert.equal(config.resultsPublished, true);
+  assert.equal(config.results, null);
+  assert.doesNotMatch(JSON.stringify(config), /(?:selected|waitlisted)(?:People|Orders)/);
+  const desk = (await f.request('/api/admin/entries', { token })).body;
+  assert.equal(desk.preview.selectedPeople, preview.selectedPeople);
+  assert.equal(desk.preview.selectedOrders, preview.selectedOrders);
   assert.equal(JSON.stringify(config).includes('@'), false);
   await dispatchOutbox(f.env, f.dependencies);
   await dispatchOutbox(f.env, f.dependencies);

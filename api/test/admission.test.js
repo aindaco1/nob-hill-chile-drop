@@ -219,7 +219,8 @@ test('unranked waitlist additions preserve the draw and receive working passes o
   await f.request('/api/admin/entries/' + erased, { method: 'DELETE', token });
   assert.equal((await admin('draw/publish', {})).body.queuedResultEmails, 3);
   assert.equal((await admin('draw/publish', {})).body.alreadyPublished, true);
-  assert.deepEqual((await f.request('/api/config')).body.results, { selectedOrders: 1, selectedPeople: 4 });
+  assert.equal((await f.request('/api/config')).body.results, null);
+  assert.equal((await admin('entries')).body.preview.waitlistedOrders, fixed.waitlistedOrders);
   for (const id of [excluded, erased]) assert.equal((await pass(await ticketCredential(f.env, id, previewId))).status, 404);
   await dispatchOutbox(f.env, f.dependencies);
   const messages = [...f.messages.values()].filter(m => m.payload.to.includes(row.email));

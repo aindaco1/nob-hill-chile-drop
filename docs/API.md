@@ -58,7 +58,7 @@ Public config contains:
 | `mediaConsentVersion` | Required recording-consent revision: `hot-spot-media-2026-11-04` |
 | `turnstileSiteKey` | Public widget key when all Turnstile settings are present; otherwise null. The secret is never returned. |
 | `heroMedia` | `animation` (default) or `channel26`; a display choice, independent of drawing state |
-| `resultsPublished`, `results` | Boolean and either null or `{selectedOrders, selectedPeople}`; no identities |
+| `resultsPublished`, `results` | Publication flag and a compatibility field that stays null. Only the authenticated organizer desk receives drawing totals. |
 | `eventDate`, `dropTime`, `timezone` | Event date, explicit midnight instant and IANA zone; currently hardcoded in Worker source |
 
 An entry object contains `id`, `name`, `email`, `groupSize`, `verified`, `status`, `canEdit`, `createdAt` and `requiredMediaConsentVersion` (the current recording-consent contract, not proof of the entry's past acceptance). Status is `pending_verification`, `entered`, `selected` or `waitlisted`. Entrants see only `entered` until results are published. Returned `createdAt`/`expiresAt` values are ISO timestamps; database and CSV timestamps use epoch milliseconds. The new forms hide submission/editing if the service reports an incompatible or missing recording-consent version.

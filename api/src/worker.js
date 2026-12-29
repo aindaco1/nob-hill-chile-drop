@@ -361,9 +361,8 @@ export function createWorker(dependencies = {}) {
         if (method === 'GET' && path === '/api/config') {
           const row = await settings(env);
           const drawing = await env.DB.prepare('SELECT published_at FROM drawing WHERE id=1').first();
-          const totals = drawing?.published_at ? await env.DB.prepare("SELECT COUNT(*) AS selectedOrders,COALESCE(SUM(e.group_size),0) AS selectedPeople FROM results r JOIN entries e ON e.id=r.entry_id WHERE r.status='selected'").first() : null;
           return reply(request, env, { ...settingsView(row, env), freeEntry: true, priceCents: 0, maxGroupSize: MAX_GROUP_SIZE, entryFormVersion: ENTRY_FORM_VERSION,
-            consentVersion: CONSENT_VERSION, mediaConsentVersion: MEDIA_CONSENT_VERSION, resultsPublished: Boolean(drawing?.published_at), results: totals,
+            consentVersion: CONSENT_VERSION, mediaConsentVersion: MEDIA_CONSENT_VERSION, resultsPublished: Boolean(drawing?.published_at), results: null,
             turnstileSiteKey: turnstileReady(env) ? env.TURNSTILE_SITE_KEY : null,
             eventDate: '2026-12-31', dropTime: shareEvent.drop_at, timezone: shareEvent.timezone });
         }
