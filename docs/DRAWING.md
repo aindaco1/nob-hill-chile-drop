@@ -7,10 +7,10 @@ This guide describes the implemented behavior. The public-facing version is [dra
 ## Guest lifecycle
 
 1. Complete the Turnstile security check and submit a name, email, city, state/province, country, group size including the entrant, agreement to the drawing/Hot Spot rules and privacy notice, and separate recording consent. The size must be an integer from 1 through 8; both forms offer only those eight choices. City, State/Province and Country are required free-text fields; Country defaults to USA in the browser. The current entry-form version is required on new entries and owner edits. The Worker requires the current recording-consent version and records its version and timestamp; both agreements are required again for owner edits.
-2. Confirm the email through the single-use link within one hour of requesting it. Only verified entries participate. The private page shows one confirmation: the group is entered in the free drawing, Hot Spot admission is not guaranteed, and the group will receive a selected or waitlisted result by email after the drawing. The group size remains visible. Email is trimmed/lowercased and unique; submitting an existing email sends access to its owner without overwriting their group.
+2. Confirm the email through the single-use link within one hour of requesting it. Only verified entries participate in random selection. The private page shows one confirmation: the group is entered in the free drawing, Hot Spot admission is not guaranteed, and the group will receive a selected or waitlisted result by email after the drawing. The group size remains visible. Email is trimmed/lowercased and unique; submitting an existing email sends access to its owner without overwriting their group.
 3. Use the private entry page to change name, location and group size while registration is open. Changing the email address is not supported by this form/API.
 4. After registration closes, no new entries, first-time verifications or group edits are accepted. Already-verified owners can still request a link to see their status.
-5. After publication, every verified group receives a selected or waitlisted results email and group QR. Entrants can also view their result and QR privately. A waitlist QR does not guarantee admission; see [Check-in](CHECK_IN.md) for whole-group arrival, the reservation cutoff and volunteer admission.
+5. Publication queues an email and group QR for each selected or waitlisted group. Verified entrants can also use their private entry page. Groups added without verification use the pass link or QR in the waitlist email. A waitlist QR does not guarantee admission; see [Check-in](CHECK_IN.md) for whole-group arrival, the reservation cutoff and volunteer admission.
 
 One entry per email is an ownership/deduplication rule, not proof of one real person or household. There is no stronger identity or cross-address duplicate detection. Link lifetime and rate limits are in [API](API.md).
 
@@ -33,6 +33,12 @@ Example with capacity 10:
 
 One place remains unused. Every group has an equal chance at each rank, but unequal sizes can have different final admission probabilities. Do not describe the algorithm as equal odds of admission per group or as maximizing occupancy.
 
+## Waitlist additions for this event
+
+The organizer authorized adding groups that had not confirmed their email at closing to the waitlist after preparation. They receive no draw rank and cannot take an unused place in the drawing. This leaves every verified group’s rank, result and capacity calculation intact. The desk shows the combined waitlist and identifies how many groups were added separately. The verification counts still describe the original entrants who confirmed their email.
+
+Publication includes these groups in the usual waitlist email with a signed pass. A generic greeting avoids disclosing a name to an unconfirmed address. The same whole-group, cutoff and space checks apply to every waitlisted group. Receiving a pass does not verify the email or grant private entry access.
+
 ## Organizer workflow
 
 The [organizer desk](https://chiledrop.com/admin/) accepts protected configured organizers and active database admins. Super admins also see **Admin access**, where they can add or remove ordinary admins. Existing configured organizer access and the report destination (`alonso@dustwave.xyz`) remain protected. New admins use their own email to request a sign-in link; adding access does not send an invitation. Requesting a login link sends email; do not use it for unattended smoke tests. See [access management and release](OPERATIONS.md#organizer-access-management).
@@ -42,8 +48,8 @@ The [organizer desk](https://chiledrop.com/admin/) accepts protected configured 
 | Review entries | Sign in, inspect verified group/guest totals, paginate entries and review email queue counts. CSV export includes personal data. |
 | Set capacity and close entry | Under **Registration**, verify the capacity, uncheck **Accept free group entries**, then choose **Save registration settings**. This stops new entries, edits and first-time verification. You may reopen **only before preparation**. |
 | Prepare drawing | Under **Run the drawing**, check that registration is closed and the saved capacity is correct. Check the locking notice to enable **Prepare drawing**. Clicking it permanently fixes the random order and locks registration and capacity. |
-| Review fixed result | Review selected/waitlisted totals and unused capacity. Repeating preparation returns the same saved order. The API preview response contains the private rank details; the UI shows totals. |
-| Commit drawing | Saves results from that exact prepared preview; guests still cannot see them and winner notifications have not been queued. Repeating the same commit is idempotent. |
+| Review fixed result | Reload the page after additions. Review selected and combined waitlist totals, the unranked subset and unused capacity. Repeating preparation returns the same saved order. The API preview response contains the private rank details; the UI shows totals. |
+| Commit drawing | Saves the original ranked results and activates the separate waitlist for that preview. Guests still cannot see results and no result emails have been queued. Repeating the same commit is idempotent. |
 | Publish | Confirm the publication notice. This exposes private results to entrants and public counts, and atomically queues selected and waitlisted group notifications with QR codes. It does not wait for delivery. Repeating publish does not queue duplicates. |
 | Follow through | Check queue/provider status and set the reservation cutoff, approve volunteers and open check-in at the event. Follow [Check-in](CHECK_IN.md) for QR verification and explicit whole-group admission. |
 
@@ -63,10 +69,10 @@ flowchart LR
   Closed -->|Before preparation only| Open
   Closed --> Prepared[Fixed order prepared and locked]
   Prepared --> Committed[Results committed privately]
-  Committed --> Published[Results published and winner mail queued]
+  Committed --> Published[Results published and group emails queued]
 ```
 
-Preparation captures a settings/entry revision. The database guards against preparing from a stale revision, and commit requires that same revision with registration closed. Result insertion and publication mail enqueue use batches and unique IDs. Repeating calls after an uncertain HTTP response must recover the same state, not generate a new order or a new winner-mail key.
+Preparation captures a settings/entry revision. The database guards against preparing from a stale revision, and commit requires that same revision with registration closed and the reviewed number of waitlist additions. Result insertion and publication mail enqueue use batches and unique IDs. Repeating calls after an uncertain HTTP response must recover the same state, not generate a new order or a new result email key.
 
 Public results contain only selected group/guest counts. Private entry status hides selected/waitlisted until publication. Admin records and CSV may show committed results before publication; treat them as private.
 

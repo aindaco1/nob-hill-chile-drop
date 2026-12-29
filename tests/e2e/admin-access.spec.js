@@ -175,3 +175,35 @@ test('pending and failed registration saves keep preparation blocked, as does an
     await expect(page.locator('[data-confirm-draw]')).toBeHidden();
   } finally { pending.resolve(); await page.unrouteAll({ behavior: 'wait' }); f.close(); }
 });
+
+test('organizers review unranked waitlist totals before committing and publishing separately', async ({ page }) => {
+  const { f, login } = await setup(page);
+  try {
+    f.seedEntry(3);
+    const extra = f.seedEntry(5, false);
+    const token = await f.admin();
+    await f.request('/api/admin/settings', { method: 'PATCH', token, body: { registrationOpen: false } });
+    const { body } = await f.request('/api/admin/draw/preview', { method: 'POST', token, body: {} });
+    await login(owner);
+    const panel = page.getByRole('region', { name: 'Run the drawing' });
+    const commit = panel.getByRole('button', { name: 'Commit reviewed result' });
+    const publish = panel.getByRole('button', { name: /Publish results/ });
+    await expect(commit).toBeEnabled();
+    f.DB.prepare('INSERT INTO waitlist_additions VALUES (?,?,?)').bind(extra, body.previewId, f.now()).run();
+    await commit.click();
+    await expect(page.locator('[data-admin-status]')).toHaveAttribute('data-kind', 'error');
+    await expect(publish).toBeDisabled();
+    await page.reload();
+    await expect(panel.getByRole('status')).toContainText('5 guests');
+    await expect(panel.getByRole('status')).toContainText('without email verification');
+    await commit.click();
+    await expect(publish).toBeEnabled();
+    const jobCount = () => f.DB.prepare("SELECT count(*) AS n FROM outbox WHERE kind IN ('winner','waitlist')").first().n;
+    expect(jobCount()).toBe(0);
+    await panel.getByRole('checkbox', { name: /I have reviewed/ }).check();
+    await publish.click();
+    await expect(panel.getByRole('status')).toContainText('Results published');
+    expect(jobCount()).toBe(2);
+    expect(f.calls).toHaveLength(0);
+  } finally { await page.unrouteAll({ behavior: 'wait' }); f.close(); }
+});

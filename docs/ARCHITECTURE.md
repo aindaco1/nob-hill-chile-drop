@@ -87,7 +87,8 @@ The schema supports **one event and one drawing**. SQL timestamps are epoch mill
 | `rate_limits` | Hashed identity/time buckets and counts; no raw IP/email key |
 | `draw_preview` | Singleton immutable UUID, capacity, captured revision and ranked results JSON |
 | `drawing` | Singleton committed preview reference and optional publication time |
-| `results` | One rank/status per entry; foreign key to entries |
+| `results` | One rank/status per randomly ranked group, with a foreign key to entries |
+| `waitlist_additions`, `group_results` | [Migration 0006](../api/migrations/0006_waitlist_additions.sql) stores organizer-approved unranked groups separately. The view combines them with ranked results only once the matching preview is committed. Publication, QR validation and admission use this view. |
 | `outbox` | Deduplicated mail jobs, encrypted payload or deferred winner ID, attempts, leases, provider receipt and bounded error evidence |
 | `door_settings`, `door_staff`, `door_tokens` | Separate check-in gate/cutoff/revision, approved volunteer access and revocable staff links/sessions; additive migration 0004 |
 | `admissions` | One atomic initial-admission record per whole group; actor, timestamp, group size, request ID and admission classification |

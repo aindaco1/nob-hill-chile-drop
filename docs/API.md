@@ -77,7 +77,7 @@ An entry object contains `id`, `name`, `email`, `groupSize`, `verified`, `status
 | `PATCH /api/admin/settings` | Admin Bearer + Origin | `{registrationOpen?: boolean, capacity?: integer}`; at least one field | 200 `{settings}`; immutable once prepared |
 | `PATCH /api/admin/display` | Admin Bearer + Origin | `{heroMedia: "animation" \| "channel26"}`; no other fields | 200 `{settings}`; available before and after preparation/publication |
 | `POST /api/admin/draw/preview` | Admin Bearer + Origin | `{}` | 200 fixed preview; **first call prepares and locks the drawing** |
-| `POST /api/admin/draw/commit` | Admin Bearer + Origin | `{previewId}` | 200 `{ok, previewId, committedAt, published}` |
+| `POST /api/admin/draw/commit` | Admin Bearer + Origin | `{previewId, waitlistOnlyOrders}` with the reviewed count (defaults to zero) | 200 `{ok, previewId, committedAt, published}` |
 | `POST /api/admin/draw/publish` | Admin Bearer + Origin | `{}` | 200 `{ok, publishedAt, queuedResultEmails}`; repeat returns `alreadyPublished: true` |
 | `DELETE /api/admin/entries/:id` | Admin Bearer + Origin | UUID path parameter | 200 `{ok, action: "deleted"}` before preparation, or `"anonymized"` afterward |
 
@@ -92,6 +92,8 @@ The dashboard snapshot contains:
 - `preview`: null or `previewId` plus drawing totals.
 - `drawing`: null or `{previewId, committedAt, publishedAt}` (publication time may be null).
 - `outbox`: object mapping existing mail statuses to counts; absent status keys mean zero.
+
+The desk and preview include `waitlistOnlyOrders` and `waitlistOnlyPeople`. Both are included in the waitlisted totals. Only ranked groups count toward `eligibleOrders`. Additional groups have `rank: null` and `status: "waitlisted"` in the preview and committed results. Their email verification remains false. A stale count on first commit returns 409 `stale_preview`. Reload the page and review again.
 
 The preview response includes `previewId`, `createdAt`, `capacity`, `eligibleOrders`, `selectedOrders`, `selectedPeople`, `waitlistedOrders`, `waitlistedPeople`, `unusedCapacity`, and private `results`. Each result includes `entryId`, `rank`, `status`, `groupSize`, `name`, `email`. Repeating preview returns the saved result; it does not reroll. Admin result visibility is independent of guest publication.
 

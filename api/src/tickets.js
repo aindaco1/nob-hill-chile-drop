@@ -36,8 +36,8 @@ export async function ticketRecord(env, credential) {
     throw new RequestValidationError('This group QR code is invalid or unavailable.', 'invalid_ticket', 404);
   }
   const row = await env.DB.prepare(`SELECT e.id,e.name,e.email,e.group_size,r.status,a.admitted_at,a.actor
-    FROM entries e JOIN results r ON r.entry_id=e.id LEFT JOIN admissions a ON a.entry_id=e.id
-    WHERE e.id=? AND e.deleted_at IS NULL AND e.verified_at IS NOT NULL`).bind(match[1]).first();
+    FROM entries e JOIN group_results r ON r.entry_id=e.id LEFT JOIN admissions a ON a.entry_id=e.id
+    WHERE e.id=? AND e.deleted_at IS NULL AND (e.verified_at IS NOT NULL OR r.waitlist_only=1)`).bind(match[1]).first();
   if (!row) throw new RequestValidationError('This group QR code is invalid or unavailable.', 'invalid_ticket', 404);
   return row;
 }

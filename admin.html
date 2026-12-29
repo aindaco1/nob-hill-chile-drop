@@ -39,6 +39,6 @@ form_script: /assets/js/admin.js
     <button class="button button--outline" data-commit disabled>Commit reviewed result</button>
     <button class="button button--outline" data-publish disabled>Publish results &amp; email all groups</button>
   </div>
-  <p class="small muted">Committing saves the result privately. Publishing makes results available and emails every verified group its result and QR code.</p>
+  <p class="small muted">Committing saves the result privately. Publishing emails every selected and waitlisted group its result and QR code, including groups added to the waitlist without email verification.</p>
 </section>
 {% include admin-access.html %}{% include door-admin.html %}<section class="dashboard-panel"><h2>Group entries</h2><p class="small muted" data-pagination></p><div class="table-scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Location</th><th>Guests</th><th>Status</th></tr></thead><tbody data-entries></tbody></table></div><div class="dashboard-toolbar"><button class="button button--outline" data-previous>Previous 50</button><button class="button button--outline" data-next>Next 50</button></div></section><div data-email-status><p class="small muted" data-email-summary></p><p class="small muted">These counts cover all system emails, not confirmed inbox deliveries. Weekly activity reports are sent to the organizer on Mondays.</p></div></div><noscript><p>Enable JavaScript to securely sign in and administer the drawing.</p></noscript></section>

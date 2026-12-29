@@ -194,11 +194,25 @@ async function updateEntry(request, env, id, now) {
   if (!result.meta.changes) fail('Changes are closed for this drawing.', 409, 'registration_closed');
   return { entry: await entryStatus(env, id) };
 }
+async function reviewDrawing(env, preview, includeResults = false) {
+  const ranked = JSON.parse(preview.results_json);
+  const additions = await env.DB.prepare(`SELECT w.entry_id AS entryId, e.group_size AS groupSize
+    FROM waitlist_additions w JOIN entries e ON e.id=w.entry_id
+    WHERE w.preview_id=? ORDER BY e.created_at,e.id`).bind(preview.preview_id).all();
+  const summary = { previewId: preview.preview_id, ...drawingSummary(ranked, preview.capacity, additions.results) };
+  if (!includeResults) return summary;
+  const results = ranked.concat(additions.results.map(row => ({ ...row, rank: null, status: 'waitlisted' })));
+  const members = await env.DB.prepare(`SELECT id,name,email FROM entries
+    WHERE id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(results.map(entry => entry.entryId))).all();
+  const byId = new Map(members.results.map(entry => [entry.id, entry]));
+  return { ...summary, createdAt: new Date(preview.created_at).toISOString(),
+    results: results.map(entry => ({ ...entry, name: byId.get(entry.entryId).name, email: byId.get(entry.entryId).email })) };
+}
 async function adminEntries(env, url) {
   const limit = Number(url.searchParams.get('limit') || 50);
   const offset = Number(url.searchParams.get('offset') || 0);
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 200 || !Number.isSafeInteger(offset) || offset < 0) fail('Invalid page.');
-  const entries = await env.DB.prepare(`SELECT e.*,r.status AS result,r.rank FROM entries e LEFT JOIN results r ON r.entry_id=e.id
+  const entries = await env.DB.prepare(`SELECT e.*,r.status AS result,r.rank FROM entries e LEFT JOIN group_results r ON r.entry_id=e.id
     ORDER BY e.created_at DESC,e.id LIMIT ? OFFSET ?`).bind(limit, offset).all();
   const counts = await env.DB.prepare(`SELECT COUNT(*) AS totalOrders, COALESCE(SUM(group_size),0) AS totalPeople,
     COALESCE(SUM(CASE WHEN verified_at IS NOT NULL THEN 1 ELSE 0 END),0) AS verifiedOrders,
@@ -210,7 +224,7 @@ async function adminEntries(env, url) {
     city: entry.city, stateProvince: entry.state_province, country: entry.country,
     verified: Boolean(entry.verified_at), createdAt: new Date(entry.created_at).toISOString(), status: entry.result || (entry.verified_at ? 'entered' : 'pending_verification'), rank: entry.rank })),
     total: counts.totalOrders, counts, settings: settingsView(await settings(env), env),
-    preview: preview ? { previewId: preview.preview_id, ...drawingSummary(JSON.parse(preview.results_json), preview.capacity) } : null,
+    preview: preview ? await reviewDrawing(env, preview) : null,
     drawing: drawing ? { previewId: drawing.preview_id, committedAt: new Date(drawing.committed_at).toISOString(), publishedAt: drawing.published_at ? new Date(drawing.published_at).toISOString() : null } : null,
     outbox: Object.fromEntries(outbox.results.map(row => [row.status, row.count])) };
 }
@@ -257,29 +271,26 @@ async function previewDrawing(env, actor, now) {
     preview = await env.DB.prepare('SELECT * FROM draw_preview WHERE id=1').first();
     if (!preview) fail('Entries changed while preparing the drawing. Please try again.', 409, 'stale_preview');
   }
-  const members = await env.DB.prepare(`SELECT e.id,e.name,e.email FROM entries e
-    JOIN json_each(?) j ON json_extract(j.value,'$.entryId')=e.id`).bind(preview.results_json).all();
-  const byId = new Map(members.results.map(entry => [entry.id, entry]));
-  const results = JSON.parse(preview.results_json);
-  return { previewId: preview.preview_id, createdAt: new Date(preview.created_at).toISOString(),
-    ...drawingSummary(results, preview.capacity), results: results.map(entry => ({ ...entry, name: byId.get(entry.entryId).name, email: byId.get(entry.entryId).email })) };
+  return reviewDrawing(env, preview, true);
 }
 async function commitDrawing(request, env, actor, now) {
-  const { previewId } = await bodyOf(request);
+  const { previewId, waitlistOnlyOrders = 0 } = await bodyOf(request);
   if (typeof previewId !== 'string' || previewId.length > 100) fail('A valid previewId is required.');
+  if (!Number.isSafeInteger(waitlistOnlyOrders) || waitlistOnlyOrders < 0) fail('Invalid waitlist count.');
   const existing = await env.DB.prepare('SELECT preview_id FROM drawing WHERE id=1').first();
   if (existing && existing.preview_id !== previewId) fail('This drawing is already committed.', 409, 'drawing_committed');
   await env.DB.batch([
     env.DB.prepare(`INSERT OR IGNORE INTO drawing (id,preview_id,capacity,committed_at)
       SELECT 1,p.preview_id,p.capacity,? FROM draw_preview p,settings s WHERE p.id=1 AND s.id=1
-      AND p.preview_id=? AND p.revision=s.revision AND s.registration_open=0`).bind(now, previewId),
+      AND p.preview_id=? AND p.revision=s.revision AND s.registration_open=0
+      AND (SELECT COUNT(*) FROM waitlist_additions WHERE preview_id=p.preview_id)=?`).bind(now, previewId, waitlistOnlyOrders),
     env.DB.prepare(`INSERT OR IGNORE INTO results (entry_id,rank,status)
       SELECT json_extract(j.value,'$.entryId'),json_extract(j.value,'$.rank'),json_extract(j.value,'$.status')
       FROM draw_preview p,json_each(p.results_json) j,drawing d WHERE p.id=1 AND d.id=1 AND p.preview_id=d.preview_id AND d.preview_id=?`).bind(previewId),
-    audit(env, 'draw_commit_requested', actor, now, { previewId })
+    audit(env, 'draw_commit_requested', actor, now, { previewId, waitlistOnlyOrders })
   ]);
   const drawing = await env.DB.prepare('SELECT * FROM drawing WHERE id=1').first();
-  if (!drawing || drawing.preview_id !== previewId) fail('The preview is missing or stale.', 409, 'stale_preview');
+  if (!drawing || drawing.preview_id !== previewId) fail('Reload the organizer page and review the current drawing and waitlist totals before committing.', 409, 'stale_preview');
   return { ok: true, previewId, committedAt: new Date(drawing.committed_at).toISOString(), published: Boolean(drawing.published_at) };
 }
 async function publishDrawing(env, actor, now) {
@@ -294,7 +305,7 @@ async function publishDrawing(env, actor, now) {
     env.DB.prepare(`INSERT OR IGNORE INTO outbox (id,kind,recipient_id,payload,created_at,next_attempt_at,expires_at)
       SELECT (CASE WHEN r.status='selected' THEN 'winner' ELSE 'waitlist' END)||':'||d.preview_id||':'||e.id,
         CASE WHEN r.status='selected' THEN 'winner' ELSE 'waitlist' END,e.id,'',?,?,?
-      FROM drawing d,results r JOIN entries e ON e.id=r.entry_id
+      FROM drawing d,group_results r JOIN entries e ON e.id=r.entry_id
       WHERE d.id=1 AND d.published_at IS NULL AND e.deleted_at IS NULL`)
       .bind(now, now, now + 7 * DAY),
     env.DB.prepare('UPDATE drawing SET published_at=? WHERE id=1 AND published_at IS NULL').bind(now),
@@ -324,7 +335,7 @@ function csvCell(value) {
 }
 async function exportEntries(env) {
   const rows = await env.DB.prepare(`SELECT e.id,e.name,e.email,e.group_size,e.city,e.state_province,e.country,e.created_at,e.verified_at,r.status,r.rank
-    FROM entries e LEFT JOIN results r ON r.entry_id=e.id ORDER BY e.created_at,e.id`).all();
+    FROM entries e LEFT JOIN group_results r ON r.entry_id=e.id ORDER BY e.created_at,e.id`).all();
   const fields = ['id', 'name', 'email', 'group_size', 'city', 'state_province', 'country', 'created_at', 'verified_at', 'status', 'rank'];
   return [fields.join(','), ...rows.results.map(row => fields.map(key => csvCell(row[key])).join(','))].join('\r\n');
 }

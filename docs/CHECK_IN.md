@@ -4,7 +4,7 @@
 
 ## Guest and door rules
 
-After publication, every verified group receives a selected or waitlisted results email with a signed group QR, an inline/attached GIF, a plain-text fallback and a link to `/pass/`. Selected groups receive Hot Spot admission; a waitlist QR confirms only the waitlist entry. Public viewing does not require a QR. Unverified entries do not receive passes or results.
+After publication, every verified group receives a selected or waitlisted results email with a signed group QR, an inline/attached GIF, a plain-text fallback and a link to `/pass/`. Selected groups receive Hot Spot admission; a waitlist QR confirms only the waitlist entry. Public viewing does not require a QR. The organizer also authorized [waitlist additions](DRAWING.md#waitlist-additions-for-this-event) for groups without email verification. Only those explicitly included for this drawing can use a waitlist QR without prior verification. Their emailed pass works directly and follows the same cutoff, space and check-in rules.
 
 The email addresses solo guests directly and asks larger groups to check in together. Guests can copy the Hot Spot reminders and public rules link into their group chat. Keep the email, QR and pass link private. The email uses the cutoff available when the first delivery attempt is prepared. Check the pass for any updates.
 
@@ -16,7 +16,7 @@ The organizer sets the reservation cutoff in **Door check-in** using Mountain Ti
 
 The [pass page](../pass.html) refreshes when the guest returns to the tab. It tells selected guests to check in before the cutoff and waitlisted guests to try after it, with a reminder to check back if the time is unset. Instructions reflect the party size. Once checked in, guests see wristband guidance instead of arrival instructions. Guests can share the public [Hot Spot rules and recording notice](../hot-spot-rules.html) without forwarding their private pass.
 
-After publication, [Manage your group](../entry.html) shows the result and cutoff above the QR. The owner can open the private pass, expand or collapse the reminders, and sign out. Returning to the tab refreshes the cutoff and check-in status. If the QR fails to load, the result remains visible and the owner can refresh to retry.
+For verified owners, [Manage your group](../entry.html) shows the result and cutoff above the QR. The owner can open the private pass, expand or collapse the reminders, and sign out. Returning to the tab refreshes the cutoff and check-in status. If the QR fails to load, the result remains visible and the owner can refresh to retry.
 
 The organizer separately opens/closes volunteer check-in after results publication. A cutoff never opens the door automatically. Default state is closed; deploying the feature does not change it.
 

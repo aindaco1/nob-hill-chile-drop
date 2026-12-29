@@ -30,11 +30,11 @@ The Hot Spot offers close views, music, alcohol sales for eligible adults and a 
 | Decision | Reason or consequence |
 | --- | --- |
 | Free drawing replaces the earlier $1.50 paid-chance proposal | No checkout, payment collection or sales reporting in this release |
-| One verified email represents one group | Repeated submissions cannot overwrite someone else's existing group; email ownership is required |
+| One email represents one group | Verification is required for random selection and private entry access. A repeated submission cannot overwrite another group |
 | One random rank per group | A larger group gets no additional weight; this is not a per-person raffle |
 | Stop at the first whole group that does not fit | Smaller later groups do not skip ahead; unused capacity is possible |
 | Prepare once, review, commit, publish | Preparing already fixes the random order and locks registration/capacity; there is no reroll/reset endpoint |
-| Publish counts publicly and notify every verified group privately | Guest identities and ranks are not public |
+| Notify all selected and waitlisted groups privately | For this event, the organizer also included unverified groups on the waitlist after preparation. They get waitlist passes without a draw rank. Only selected totals are public |
 | Dedicated drawing service with shared Platform primitives | Store's RSVP workflow confirms admission immediately; a pending drawing entry is not an RSVP ticket |
 | Jekyll + native JS + small Worker | Preserve the existing structure and keep changes DRY and KISS |
 

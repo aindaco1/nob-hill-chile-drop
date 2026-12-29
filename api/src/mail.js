@@ -96,8 +96,8 @@ export async function dispatchOutbox(env, { fetchTarget = globalThis.fetch, now 
       AND (kind NOT IN ('winner','waitlist') OR EXISTS(SELECT 1 FROM drawing WHERE published_at IS NOT NULL))
       AND (first_attempt_at IS NULL OR first_attempt_at>?) RETURNING *,
       CASE WHEN kind IN ('winner','waitlist') AND payload='' THEN
-        (SELECT json_object('id',e.id,'name',e.name,'email',e.email,'group_size',e.group_size,'status',r.status,'preview_id',d.preview_id,'selected_cutoff_at',s.selected_cutoff_at)
-          FROM entries e JOIN results r ON r.entry_id=e.id,drawing d,door_settings s
+        (SELECT json_object('id',e.id,'name',CASE WHEN r.waitlist_only=0 THEN e.name END,'email',e.email,'group_size',e.group_size,'status',r.status,'preview_id',d.preview_id,'selected_cutoff_at',s.selected_cutoff_at)
+          FROM entries e JOIN group_results r ON r.entry_id=e.id,drawing d,door_settings s
           WHERE e.id=outbox.recipient_id AND e.deleted_at IS NULL AND d.id=1 AND d.published_at IS NOT NULL AND s.id=1)
         ELSE NULL END AS result_json`)
       .bind(timestamp + 120_000, lease, timestamp, candidate.id, timestamp, timestamp, timestamp, timestamp - 23 * HOUR).first();

@@ -25,16 +25,19 @@ export function prepareDrawing(entries, capacity, random) {
   });
 }
 
-export function drawingSummary(results, capacity) {
+export function drawingSummary(results, capacity, waitlistOnly = []) {
   const selected = results.filter(entry => entry.status === 'selected');
   const selectedPeople = selected.reduce((sum, entry) => sum + entry.groupSize, 0);
+  const waitlistOnlyPeople = waitlistOnly.reduce((sum, entry) => sum + entry.groupSize, 0);
   return {
     capacity,
     eligibleOrders: results.length,
     selectedOrders: selected.length,
     selectedPeople,
-    waitlistedOrders: results.length - selected.length,
-    waitlistedPeople: results.filter(entry => entry.status === 'waitlisted').reduce((sum, entry) => sum + entry.groupSize, 0),
+    waitlistOnlyOrders: waitlistOnly.length,
+    waitlistOnlyPeople,
+    waitlistedOrders: results.length - selected.length + waitlistOnly.length,
+    waitlistedPeople: results.filter(entry => entry.status === 'waitlisted').reduce((sum, entry) => sum + entry.groupSize, waitlistOnlyPeople),
     unusedCapacity: capacity - selectedPeople
   };
 }

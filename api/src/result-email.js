@@ -49,7 +49,7 @@ export function resultMessage({ name, group_size: size, status }, passUrl, cutof
     add(`${label} ${copy}`, paragraph(copy, label));
   }
 
-  add(`Hi ${name},`);
+  add(name ? `Hi ${name},` : 'Hello,');
   if (selected) {
     const who = party[0].toUpperCase() + party.slice(1);
     add(`We drew your name! ${who} get to watch the chile drop up close at ${venue} this New Year’s Eve. Admission is free.`);

@@ -132,6 +132,14 @@ Removal revokes existing organizer and check-in links/sessions for that address.
 
 Rollback keeps the additive table and existing data. An older Worker recognizes only the legacy `ADMIN_EMAILS` allowlist, so it temporarily disables database admins and super-admin management; it does not erase them. Prefer a forward fix. Do not copy the private roster into public config, drop the table, restore stale guest data, rotate keys or reset mail as a rollback step.
 
+## Waitlist additions before commit
+
+[Migration 0006](../api/migrations/0006_waitlist_additions.sql) creates an empty table and a combined results view. Use the backup, isolated validation and deployment procedure above. Apply the migration before the Worker. Check the new Worker and organizer interface before asking anyone to commit. An older Worker omits the supplemental list from publication and QR validation.
+
+Only with explicit organizer direction, use a reviewed, single guarded insert into `waitlist_additions` for the matching uncommitted preview. Check the closed state, revision, expected group and guest totals, no saved results or result jobs, and an empty supplement. Exclude erased, verified and already ranked entries. Verify the added count, no overlap, unchanged original totals and no new result mail. Keep private evidence outside the repository. Never update verification timestamps or rewrite the fixed order.
+
+Reload the organizer page to review the combined totals. Commit and publication remain separate organizer actions. Once the list is in use, preserve the table and the combined view through any rollback. Do not roll back to code that would omit these passes, or replay a publication.
+
 ## Email queue and recovery
 
 Implementation: [`api/src/mail.js`](../api/src/mail.js). Creation of verification/login tokens and their encrypted mail jobs is batched. Entry/login requests schedule a prompt background send attempt; result publication only queues IDs, with delivery performed by cron. Results jobs freeze their encrypted payload before the first provider request and reuse it on retries.

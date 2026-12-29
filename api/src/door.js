@@ -105,8 +105,9 @@ export function createDoor({ adminRole, configuredAdmin, normalizedEmail, rateLi
     const result = await env.DB.batch([
       env.DB.prepare(`INSERT OR IGNORE INTO admissions(entry_id,group_size,admitted_at,actor,request_id,kind)
         SELECT e.id,e.group_size,?,?,?,CASE WHEN r.status='waitlisted' THEN 'waitlisted' WHEN s.selected_cutoff_at IS NOT NULL AND s.selected_cutoff_at<=? THEN 'late_selected' ELSE 'selected' END
-        FROM entries e JOIN results r ON r.entry_id=e.id,door_settings s,drawing d
-        WHERE e.id=? AND e.deleted_at IS NULL AND e.verified_at IS NOT NULL AND s.id=1 AND d.id=1 AND d.published_at IS NOT NULL
+        FROM entries e JOIN group_results r ON r.entry_id=e.id,door_settings s,drawing d
+        WHERE e.id=? AND e.deleted_at IS NULL AND (e.verified_at IS NOT NULL OR r.waitlist_only=1)
+        AND s.id=1 AND d.id=1 AND d.published_at IS NOT NULL
         AND s.admission_open=1 AND s.revision=? AND (r.status='selected' OR (s.selected_cutoff_at IS NOT NULL AND s.selected_cutoff_at<=?))
         AND (?=1 OR EXISTS(SELECT 1 FROM admin_access WHERE email=? AND active=1) OR EXISTS(SELECT 1 FROM door_staff WHERE email=? AND active=1))`)
         .bind(now, actor.email, body.requestId, now, row.id, body.revision, now, isAdmin, actor.email, actor.email),

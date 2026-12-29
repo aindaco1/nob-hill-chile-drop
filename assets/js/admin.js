@@ -47,7 +47,10 @@ function renderPreparation() {
     drawStatus(preview ? 'Loading the fixed drawing…' : 'Preparing the drawing…');
   } else if (preview) {
     const state = drawing?.publishedAt ? 'Results published.' : drawing ? 'Result committed. Results are still private.' : 'Random order fixed. Review the totals before committing.';
-    drawStatus(state, `${preview.selectedOrders} selected groups / ${preview.selectedPeople} guests. ${preview.waitlistedOrders} groups waitlisted. ${preview.unusedCapacity} spaces unfilled.`);
+    const extra = preview.waitlistOnlyOrders
+      ? ` The waitlist includes ${preview.waitlistOnlyOrders} groups (${preview.waitlistOnlyPeople} guests) added without email verification. These groups received no draw rank.`
+      : '';
+    drawStatus(state, `${preview.selectedOrders} selected groups / ${preview.selectedPeople} guests. ${preview.waitlistedOrders} waitlisted groups / ${preview.waitlistedPeople} guests. ${preview.unusedCapacity} spaces unfilled.${extra}`);
   } else if (settings.locked || drawing) {
     drawStatus('Drawing locked.', 'Refresh the desk to see the saved result.');
   } else if (saving) {
@@ -161,7 +164,11 @@ prepareButton.addEventListener('click', async () => {
   prepareButton.removeAttribute('aria-busy');
   if (snapshot) renderPreparation();
 });
-find('[data-commit]').addEventListener('click',event=>action(event.currentTarget,async()=>{await request('/api/admin/draw/commit',{method:'POST',body:{previewId:snapshot.preview.previewId}},session);status(feedback,'Drawing committed. Results are not yet published.','success');}));
+find('[data-commit]').addEventListener('click', event => action(event.currentTarget, async () => {
+  const { previewId, waitlistOnlyOrders } = snapshot.preview;
+  await request('/api/admin/draw/commit', { method: 'POST', body: { previewId, waitlistOnlyOrders } }, session);
+  status(feedback, 'Drawing committed. Results are not yet published.', 'success');
+}));
 find('[data-publish]').addEventListener('click',event=>action(event.currentTarget,async()=>{if(!find('[data-confirm-publish]').checked)throw new Error('Confirm that you have reviewed the result and are ready to email guests.');await request('/api/admin/draw/publish',{method:'POST',body:{}},session);status(feedback,'Results published and notification emails queued for delivery.','success');}));
 find('[data-export]').addEventListener('click',event=>action(event.currentTarget,async()=>{const csv=await request('/api/admin/entries.csv',{},session);const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='chile-drop-entries.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status(feedback,'Private guest CSV exported. Store it securely.','success');}));
 find('[data-previous]').addEventListener('click',event=>action(event.currentTarget,async()=>{offset=Math.max(0,offset-50);}));
