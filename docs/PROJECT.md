@@ -83,6 +83,12 @@ These changes are deployed. The refreshed production snapshot below records the 
 - Public drawing entry, organizer sign-in and volunteer sign-in use Cloudflare Turnstile. The dark widget uses flexible width when its container is at least 300px wide and compact mode below that, including enlarged text layouts. Failure and expiry require a fresh check; an unsuccessful submission retains the entered fields.
 - The Worker checks the token with Cloudflare before creating an entry or queuing a sign-in message, including expected hostname and form action. Existing email verification, membership checks and drawing/admission rules remain authoritative. Private link exchange and authenticated staff screens do not load the challenge script. See [release and recovery](OPERATIONS.md#turnstile-form-protection).
 
+## Homepage after the drawing
+
+The **Homepage display** panel also controls the primary button. **Automatic** shows “Enter the free drawing” and the form only when compatible registration is open and the drawing is unlocked and unpublished. Otherwise it shows **Hot Spot check-in**, which jumps to guest instructions at `#arrival`. This is also the static fallback while configuration loads or JavaScript is unavailable. The original `#hot-spot` links still reach the full Hot Spot section.
+
+Organizers can explicitly pick **Hot Spot check-in**, **Where to watch** or **Getting here**. All three remove the entry invitation and form, including the security widget, and leave group pass instructions and private entry recovery available. The public check-in button never opens the volunteer scanner. No choice changes registration, results, the door, email delivery or the homepage media selection. See [the organizer procedure](DRAWING.md#organizer-workflow) and [release notes](OPERATIONS.md#homepage-button-release).
+
 ## Organizer access management
 
 Organizer access now has two roles: admins retain the existing entry, drawing, export and volunteer controls; only a configured super admin can manage the admin roster. The roster is private D1 data, with protected configured accounts for recovery. Weekly reporting stays at its existing destination. Platform supplies the API client, crypto/request/mail primitives and confirmation dialog; Chile Drop owns membership, role policy and database/API contracts. See [Operations](OPERATIONS.md#organizer-access-management).

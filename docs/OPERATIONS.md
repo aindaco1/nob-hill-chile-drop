@@ -95,6 +95,14 @@ The November 4 feature requires Pages, Worker and additive migration [`0002_medi
 
 Rollback can retain the additive columns. A Worker rollback to the old consent contract makes the new forms wait, and old pages can still accept legacy entries; those records must never be described as having recording consent. Prefer a forward fix that preserves required agreement. Do not drop columns, restore a stale database, mark old entries as consenting or change drawing eligibility as a code rollback. The default animation remains available when configuration cannot be loaded initially; a later config failure retains the last known display and the direct stream link stays available for player problems.
 
+## Homepage button release
+
+Run the full suite and Worker dry run. Test [migration 0007](../api/migrations/0007_homepage_button.sql) locally. Check the active Worker, database binding, scheduled jobs, pending migrations and public configuration. Make a fresh protected D1 export outside the repository and verify a private SQLite restore before applying the additive column to the existing database.
+
+Apply only the reviewed migration, then deploy the Worker and verify the new `heroCta` field, unchanged event settings and live bindings. Release Pages and check the exact workflow, public button destination, group recovery link and absence of the entry form after publication. Use isolated fixtures for authenticated saves. No production login, entry, drawing, admission or mail action is needed.
+
+Keep the column on rollback. An older Worker ignores it and cannot save button settings. The new interface defaults to automatic behavior if the field is absent and disables the button selector until the Worker supports it. Older Pages may still invite visitors to enter a closed drawing, so prefer a forward fix.
+
 ## Group size and location release
 
 The eight-person group cap and required city/state-province/country fields require additive migration [`0003_entry_location.sql`](../api/migrations/0003_entry_location.sql), Pages and the Worker. Make a fresh private backup and verify it can be restored to isolated SQLite before applying the migration to the existing D1 database. Check the count of existing groups over eight privately; do not truncate, remove or change their drawing eligibility as part of a code release.

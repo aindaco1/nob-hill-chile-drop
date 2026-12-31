@@ -22,6 +22,22 @@ test('media migration preserves legacy entry consent, settings, revision and fix
   assert.throws(() => db.prepare('UPDATE settings SET hero_media=?').run('arbitrary-html'));
 });
 
+test('homepage button migration keeps closed registration, display mode and the published result', t => {
+  const db = new DatabaseSync(':memory:'); t.after(() => db.close());
+  const migrate = name => db.exec(readFileSync(new URL(`../migrations/${name}`, import.meta.url), 'utf8'));
+  migrate('0001_drawing.sql');
+  migrate('0002_media_consent_and_display.sql');
+  db.exec(`UPDATE settings SET registration_open=0,hero_media='channel26',revision=7;
+    INSERT INTO draw_preview SELECT 1,'fixed',revision,capacity,2,'[]' FROM settings;
+    INSERT INTO drawing VALUES(1,'fixed',2000,3,4);`);
+  const settings = db.prepare('SELECT * FROM settings').get();
+  const drawing = db.prepare('SELECT * FROM drawing').get();
+  migrate('0007_homepage_button.sql');
+  assert.deepEqual({ ...db.prepare('SELECT * FROM settings').get() }, { ...settings, hero_cta: 'auto' });
+  assert.deepEqual(db.prepare('SELECT * FROM drawing').get(), drawing);
+  assert.throws(() => db.exec("UPDATE settings SET hero_cta='javascript:alert(1)'"), /CHECK/);
+});
+
 
 test('location migration leaves legacy details, eligibility and fixed drawing untouched', t => {
   const db = new DatabaseSync(':memory:'); t.after(() => db.close());

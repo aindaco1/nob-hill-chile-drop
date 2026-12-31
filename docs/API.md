@@ -58,6 +58,7 @@ Public config contains:
 | `mediaConsentVersion` | Required recording-consent revision: `hot-spot-media-2026-11-04` |
 | `turnstileSiteKey` | Public widget key when all Turnstile settings are present; otherwise null. The secret is never returned. |
 | `heroMedia` | `animation` (default) or `channel26`; a display choice, independent of drawing state |
+| `heroCta` | Saved homepage button choice. `auto` (default) follows entry availability. `arrival`, `watch` and `visit` point to the corresponding homepage sections and hide the form. |
 | `resultsPublished`, `results` | Publication flag and a compatibility field that stays null. Only the authenticated organizer desk receives drawing totals. |
 | `eventDate`, `dropTime`, `timezone` | Event date, explicit midnight instant and IANA zone; currently hardcoded in Worker source |
 
@@ -75,13 +76,13 @@ An entry object contains `id`, `name`, `email`, `groupSize`, `verified`, `status
 | `GET /api/admin/entries` | Admin Bearer + Origin | `limit` 1–200, default 50; `offset` ≥0, default 0; both integers | 200 dashboard snapshot |
 | `GET /api/admin/entries.csv` | Admin Bearer + Origin | — | 200 private `text/csv` attachment |
 | `PATCH /api/admin/settings` | Admin Bearer + Origin | `{registrationOpen?: boolean, capacity?: integer}`; at least one field | 200 `{settings}`; immutable once prepared |
-| `PATCH /api/admin/display` | Admin Bearer + Origin | `{heroMedia: "animation" \| "channel26"}`; no other fields | 200 `{settings}`; available before and after preparation/publication |
+| `PATCH /api/admin/display` | Admin Bearer + Origin | `{heroMedia?: "animation" \| "channel26", heroCta?: "auto" \| "arrival" \| "watch" \| "visit"}` with at least one field | 200 `{settings}` before or after preparation/publication |
 | `POST /api/admin/draw/preview` | Admin Bearer + Origin | `{}` | 200 fixed preview; **first call prepares and locks the drawing** |
 | `POST /api/admin/draw/commit` | Admin Bearer + Origin | `{previewId, waitlistOnlyOrders}` with the reviewed count (defaults to zero) | 200 `{ok, previewId, committedAt, published}` |
 | `POST /api/admin/draw/publish` | Admin Bearer + Origin | `{}` | 200 `{ok, publishedAt, queuedResultEmails}`; repeat returns `alreadyPublished: true` |
 | `DELETE /api/admin/entries/:id` | Admin Bearer + Origin | UUID path parameter | 200 `{ok, action: "deleted"}` before preparation, or `"anonymized"` afterward |
 
-Display changes update only `settings.hero_media` and add a `display_updated` audit record in one batch. They do not advance the drawing revision, change entries/capacity/registration, or queue messages. Repeating the same display value has the same visible effect. Arbitrary iframe URLs/HTML are not accepted.
+Display changes update only the supplied `settings.hero_media` and/or `settings.hero_cta` fields and add a `display_updated` audit record in one batch. An older media-only save preserves the button. Empty requests, extra fields, custom URLs, HTML and unknown values receive 400. The dashboard and public config return the saved choice. With `auto`, the browser falls back to guest check-in instructions when entry is unavailable. This never advances the drawing revision, changes entries, capacity, registration or door settings, or queues messages.
 
 The dashboard snapshot contains:
 

@@ -83,11 +83,24 @@ hero:
   line_two: Chile Drop
   description: One very Albuquerque way to welcome the new year.
   primary_label: Enter the free drawing
+  buttons:
+    arrival: Hot Spot check-in
+    watch: Where to watch
+    visit: Getting here
 access:
   name: The Hot Spot
+  eyebrow: Free group admission
   form_title: Enter the drawing
   status: Free drawing · 2,000 guest capacity
-  description: Watch the drop up close, listen to the music, and buy a drink in the Hot Spot at Hotel Zazz. Enter the free drawing below for a chance at admission.
+  description: Watch the drop up close, listen to the music, and buy a drink in the Hot Spot at Hotel Zazz.
+  arrival:
+    title: Bring your group pass
+    result: The drawing is complete. Check your email for your group’s result and QR code.
+    group: One QR code covers your whole group. Arrive together and show your code to a volunteer at the door.
+    selected: Check in before the reservation cutoff on your pass to keep your spots.
+    waitlisted: After the cutoff, we can admit waitlisted groups and late arrivals if there’s room for the whole group.
+    recovery: Confirmed your email? Request a private link to your group pass.
+    link: Find my group
   alcohol_heading: Alcohol sales in the Hot Spot
   alcohol_note: Drinks are purchased separately. Hot Spot admission does not include alcohol.
   alcohol_id_policy: To purchase alcohol in the Hot Spot, you must be 21 or older. We accept any non-expired ID card issued by a federal, state or municipal government that includes your photo and a birth date showing you are at least 21 years old. Have your ID ready for bar staff.
@@ -109,7 +122,7 @@ stream:
   url: https://reflect-city-of-albuquerque.cablecast.tv/cablecastapi/live?channel_id=2&use_cdn=true
 viewing:
   title: Watching from outside the Hot Spot?
-  description: You can watch the chile drop from public viewing areas without entering the drawing. Hot Spot admission is only needed for the controlled-access area.
+  description: Watch the chile drop for free along Central Avenue in front of Hotel Zazz or on the adjacent streets. You don’t need a ticket or QR code for public viewing.
 film:
   title: Watch the chile drop
   youtube_id: ""
@@ -124,14 +137,14 @@ visit:
     country: US
   map_embed_url: https://www.openstreetmap.org/export/embed.html?bbox=-106.6061%2C35.0781%2C-106.5991%2C35.0821&layer=mapnik&marker=35.080089%2C-106.602618
   map_url: https://www.openstreetmap.org/?mlat=35.080089&mlon=-106.602618#map=17/35.080089/-106.602618
-  note: We'll post the viewing map, parking, street access, and accessibility details here before the event.
+  note: The map shows Hotel Zazz. Only the Hot Spot requires a group pass.
 faq:
   - question: When does the chile drop?
     answer: The chile drops at midnight Mountain Time as December 31, 2026 becomes January 1, 2027. The Hot Spot opens at 10 p.m., and alcohol sales stop at 11:30 p.m.
   - question: How does the free drawing work?
     answer: Registration is closed. Each group that confirmed its email got one random place in the drawing, regardless of group size. We selected whole groups in order until the next group wouldn't fit. The remaining groups are on the waitlist. Groups that didn't confirm their email were added to the waitlist separately. Entry and admission are free.
-  - question: When will I hear about the drawing?
-    answer: When organizers publish the results, we'll email each group its result and QR code. Selected groups get an admission pass. Waitlisted groups, including those that didn't confirm their email, get a waitlist pass. Open the link in your email to see your pass and the reservation cutoff.
+  - question: Where can I find my Hot Spot pass?
+    answer: Check your email for your group’s result and QR code. Open the private link to see your pass and the reservation cutoff. A waitlist pass does not guarantee admission.
 
 admission:
   group_rule: Show your group QR to a volunteer when your whole party is present. Everyone in the group must check in together. A QR scan alone does not record admission.

@@ -13,6 +13,7 @@ const settingsStatus = find('[data-settings-status]');
 const confirmDraw = find('[data-confirm-draw]');
 const prepareButton = find('[data-preview]');
 const displayForm = find('[data-display-settings]');
+const { heroMedia, heroCta } = displayForm.elements;
 const key = 'chile-drop-admin-session';
 let session = sessionStorage.getItem(key) || '';
 let snapshot, offset = 0;
@@ -74,13 +75,33 @@ function renderPreparation() {
   prepareButton.textContent = preview ? 'Review fixed drawing' : 'Prepare drawing';
   prepareButton.disabled = preparing || (preview ? Boolean(drawing) : !ready || !confirmDraw.checked);
 }
+function describeButton() {
+  const note = find('#hero-cta-note');
+  if (heroCta.disabled) {
+    note.textContent = 'Button settings are unavailable. Refresh to try again.';
+    return;
+  }
+  const { registrationOpen, locked } = snapshot.settings;
+  const automatic = registrationOpen && !locked && !snapshot.drawing?.publishedAt
+    ? heroCta.dataset.drawingLabel : heroCta.querySelector('[value="arrival"]').textContent;
+  const label = heroCta.value === 'auto' ? automatic : heroCta.selectedOptions[0].textContent;
+  note.textContent = `Button preview · ${label}`;
+}
+function renderDisplay(settings) {
+  heroMedia.value = settings.heroMedia || 'animation';
+  heroCta.value = settings.heroCta || 'auto';
+  heroCta.disabled = !settings.heroCta || !heroCta.value;
+  describeButton();
+}
+heroCta.addEventListener('change', describeButton);
+displayForm.addEventListener('input', () => status(find('[data-display-status]'), ''));
 function render(data) {
   snapshot=data; dashboard.hidden=false;login.hidden=true;
   adminAccess.setViewer(data.viewer);
   find('[data-stats]').replaceChildren(stat('Verified groups',data.counts.verifiedOrders),stat('Guests in verified groups',data.counts.verifiedPeople),stat('Total groups',data.counts.totalOrders));
   settingsForm.elements.capacity.value=data.settings.capacity;
   settingsForm.elements.registrationOpen.checked=data.settings.registrationOpen;
-  displayForm.elements.heroMedia.value=data.settings.heroMedia || 'animation';
+  renderDisplay(data.settings);
   find('[data-settings-note]').textContent = data.settings.locked
     ? 'The drawing has been prepared. Entry and capacity are locked.'
     : 'Closing registration stops new entries, edits and first-time email verification. You can reopen registration until you prepare the drawing.';
@@ -140,12 +161,21 @@ displayForm.addEventListener('submit', event => {
   event.preventDefault();
   withSubmit(displayForm, async () => {
     const feedback = find('[data-display-status]');
+    const body = {};
+    if (heroMedia.value !== snapshot.settings.heroMedia) body.heroMedia = heroMedia.value;
+    if (!heroCta.disabled && heroCta.value !== snapshot.settings.heroCta) body.heroCta = heroCta.value;
+    if (!Object.keys(body).length) return status(feedback, 'No changes to save.');
+    const current = session;
     try {
-      const data = await request('/api/admin/display', { method: 'PATCH', body: { heroMedia: displayForm.elements.heroMedia.value } }, session);
-      snapshot.settings.heroMedia = data.settings.heroMedia;
-      displayForm.elements.heroMedia.value = data.settings.heroMedia;
-      status(feedback, data.settings.heroMedia === 'channel26' ? 'Homepage now shows Channel 26. Open pages update within a minute.' : 'Homepage now shows the chile animation. Open pages update within a minute.', 'success');
+      const { settings } = await request('/api/admin/display', { method: 'PATCH', body }, current);
+      if (session !== current) return;
+      snapshot.settings.heroMedia = settings.heroMedia;
+      snapshot.settings.heroCta = settings.heroCta;
+      renderDisplay(settings);
+      const saved = body.heroMedia ? `Homepage now shows ${settings.heroMedia === 'channel26' ? 'Channel 26' : 'the chile animation'}.` : 'Homepage button saved.';
+      status(feedback, saved + ' Open pages update within a minute.', 'success');
     } catch (error) {
+      if (session !== current) return;
       if (error.status === 401) { signout(); status(find('[data-admin-status]'), message(error), 'error'); }
       else status(feedback, message(error), 'error');
     }

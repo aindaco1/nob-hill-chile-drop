@@ -62,6 +62,39 @@ test('only admins can switch display; switching never changes or invalidates a f
   assert.equal(f.DB.prepare('SELECT COUNT(*) AS count FROM audit WHERE action=?').bind('display_updated').first().count, 5);
 });
 
+test('organizers can switch the homepage button independently after publication without changing the event', async t => {
+  const f = fixture(); t.after(f.close);
+  const save = (body, token) => f.request('/api/admin/display', { method: 'PATCH', body, token });
+  assert.equal((await f.request('/api/config')).body.heroCta, 'auto');
+  assert.equal((await save({ heroCta: 'visit' })).status, 401);
+  const token = await f.admin();
+  for (const heroCta of [null, true, ['watch'], 'drawing', 'https://example.test', 'constructor']) {
+    assert.equal((await save({ heroCta, heroMedia: 'channel26' }, token)).status, 400);
+  }
+  assert.equal((await save({ heroCta: 'visit', capacity: 1 }, token)).status, 400);
+  assert.equal((await f.request('/api/config')).body.heroMedia, 'animation');
+  f.seedEntry(3);
+  await f.request('/api/admin/settings', { method: 'PATCH', token, body: { registrationOpen: false } });
+  const { body: { previewId } } = await f.request('/api/admin/draw/preview', { method: 'POST', token, body: {} });
+  await f.request('/api/admin/draw/commit', { method: 'POST', token, body: { previewId } });
+  await f.request('/api/admin/draw/publish', { method: 'POST', token, body: {} });
+  const before = (await f.request('/api/config')).body;
+  assert.equal(before.resultsPublished, true);
+  const event = () => ['entries','draw_preview','drawing','results','door_settings','admissions','outbox']
+    .map(table => f.DB.prepare(`SELECT * FROM ${table}`).all().results);
+  const saved = event();
+  const choices = { heroCta: before.heroCta, heroMedia: before.heroMedia };
+  for (const patch of [{ heroCta: 'watch', heroMedia: 'channel26' }, { heroCta: 'visit' }, { heroMedia: 'animation' }, { heroCta: 'arrival' }, { heroCta: 'auto' }]) {
+    Object.assign(choices, patch);
+    const response = await save(patch, token);
+    assert.equal(response.status, 200);
+    assert.deepEqual((await f.request('/api/config')).body, { ...before, ...choices });
+    assert.deepEqual((await f.request('/api/admin/entries', { token })).body.settings, response.body.settings);
+    assert.deepEqual(JSON.parse(f.DB.prepare("SELECT detail FROM audit WHERE action='display_updated' ORDER BY id DESC LIMIT 1").first().detail), patch);
+  }
+  assert.deepEqual(event(), saved);
+});
+
 test('config defaults to free/open and reveals no private entries or credentials', async t => {
   const f = fixture(); t.after(f.close);
   f.seedEntry();

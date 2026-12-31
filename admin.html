@@ -6,7 +6,29 @@ private_page: true
 form_script: /assets/js/admin.js
 ---
 <section class="section wrap dashboard"><p class="eyebrow">Organizer access</p><h1>The Hot Spot<br>drawing desk.</h1><p class="form-status" data-admin-status role="status" tabindex="-1"></p><form data-admin-login class="form-stack"><p>Sign in with an authorized organizer email. We'll send you a private, single-use sign-in link.</p><label class="field" for="admin-email">Organizer email<input type="email" name="email" id="admin-email" autocomplete="email" required></label>{% include turnstile.html %}
-<button type="submit" class="button button--lime">Send sign-in link ↗</button></form><div data-admin-dashboard hidden><div class="dashboard-toolbar"><button class="button button--outline" data-refresh>Refresh</button><button class="button button--outline" data-export>Export guest CSV</button><button class="button button--outline" data-admin-signout>Sign out</button></div><div class="dashboard-stats" data-stats></div><section class="dashboard-panel"><h2>Homepage display</h2><form class="form-stack" data-display-settings><label class="field" for="hero-media">Show on the homepage<select id="hero-media" name="heroMedia"><option value="animation">Chile animation</option><option value="channel26">Channel 26 stream</option></select></label><p class="small muted">The stream replaces the chile animation. Visitors already on the page see changes within a minute. You can switch back at any time, including after the drawing.</p><button type="submit" class="button button--lime">Save homepage display</button><p class="form-status" data-display-status role="status" tabindex="-1"></p></form></section>
+<button type="submit" class="button button--lime">Send sign-in link ↗</button></form><div data-admin-dashboard hidden><div class="dashboard-toolbar"><button class="button button--outline" data-refresh>Refresh</button><button class="button button--outline" data-export>Export guest CSV</button><button class="button button--outline" data-admin-signout>Sign out</button></div><div class="dashboard-stats" data-stats></div>
+<section class="dashboard-panel display-panel" aria-labelledby="display-title">
+  <h2 id="display-title">Homepage display</h2>
+  <form class="form-stack" data-display-settings>
+    <label class="field" for="hero-media">Show on the homepage
+      <select id="hero-media" name="heroMedia">
+        <option value="animation">Chile animation</option>
+        <option value="channel26">Channel 26 stream</option>
+      </select>
+    </label>
+    <div class="field">
+      <label for="hero-cta">Homepage button</label>
+      <select id="hero-cta" name="heroCta" aria-describedby="hero-cta-note" data-drawing-label="{{ site.data.event.hero.primary_label | escape }}">
+        <option value="auto">Automatic</option>
+        {% for button in site.data.event.hero.buttons %}<option value="{{ button[0] }}">{{ button[1] | escape }}</option>{% endfor %}
+      </select>
+      <small id="hero-cta-note" aria-live="polite"></small>
+    </div>
+    <p class="small muted">Automatic shows the entry form while registration is open and check-in details once it closes. Other choices always hide the form. This setting won’t change registration or results.</p>
+    <button type="submit" class="button button--lime">Save homepage display</button>
+    <p class="form-status" data-display-status role="status" tabindex="-1"></p>
+  </form>
+</section>
 <section class="dashboard-panel drawing-panel" aria-labelledby="registration-title">
   <h2 id="registration-title">Registration</h2>
   <form class="form-stack" data-settings>

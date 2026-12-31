@@ -72,6 +72,44 @@ test('super admin manages access through shared confirmation controls; regular a
   } finally { f.close(); }
 });
 
+test('after publication the saved dashboard button takes guests to the chosen homepage section', async ({ page }) => {
+  const { f, login } = await setup(page);
+  try {
+    await page.route('https://www.openstreetmap.org/**', route => route.fulfill({ body: 'Map' }));
+    f.seedEntry();
+    const token = await f.admin();
+    await f.request('/api/admin/settings', { method:'PATCH', token, body:{registrationOpen:false} });
+    const {body:{previewId}} = await f.request('/api/admin/draw/preview', { method:'POST', token, body:{} });
+    await f.request('/api/admin/draw/commit', { method:'POST', token, body:{previewId} });
+    await f.request('/api/admin/draw/publish', { method:'POST', token, body:{} });
+    await login(owner);
+    await page.emulateMedia({ reducedMotion:'reduce' });
+    await expect(page.locator('#hero-cta-note')).toContainText('Hot Spot check-in');
+    const choice = page.getByLabel('Homepage button', { exact:true });
+    for (const [mode, label, target] of [['watch','Where to watch','watch'],['visit','Getting here','visit'],['arrival','Hot Spot check-in','arrival'],['auto','Hot Spot check-in','arrival']]) {
+      await expect(page.locator('#registration-open')).toBeDisabled();
+      await choice.selectOption(mode);
+      await expect(page.locator('#hero-cta-note')).toContainText(label);
+      await page.getByRole('button',{name:'Save homepage display'}).click();
+      await expect(page.locator('[data-display-status]')).toHaveAttribute('data-kind','success');
+      await page.goto('./');
+      await expect(page.locator('[data-registration-status]')).toContainText(/check your email/i);
+      const button = page.locator('[data-home-button]');
+      await expect(button).toHaveAccessibleName(label);
+      await button.click();
+      await expect(page.locator('#'+target)).toBeInViewport();
+      await expect(page.locator('[data-entry-form]')).toHaveCount(0);
+      await page.goto('./admin/');
+      await expect(choice).toHaveValue(mode);
+    }
+    for (const [width,height] of [[375,667],[320,568]]) {
+      await page.setViewportSize({width,height});
+      await applyTextScale(page,200);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+  } finally { await page.unrouteAll({behavior:'wait'}); f.close(); }
+});
+
 test('a late admin roster response cannot restore access controls after sign-out', async ({ page }) => {
   let release, requested;
   const held = new Promise(resolve => { release = resolve; });

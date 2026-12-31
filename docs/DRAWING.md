@@ -57,7 +57,11 @@ If **Prepare drawing** is disabled, read the status above it. Admins and super a
 
 Prepare, commit and publish are separate deliberate steps. Nothing schedules or automatically runs the drawing. The configured cron only dispatches mail, cleans expired auth/rate-limit records and queues weekly reports. Closing registration does not cancel a valid already-verified owner's access.
 
-**Homepage display** is independent of these steps. Choose “Chile animation” or “Channel 26 stream” and save. The setting persists and open, visible homepages update within a minute; it remains available after preparation/publication. It does not close entry, alter the fixed order or queue email. The player also links directly to Channel 26 if playback is unavailable in the embed.
+**Homepage display** is independent of these steps. Choose the animation or Channel 26 stream and the **Homepage button**, then select **Save homepage display**. The preview shows the button label, even after the drawing is locked. Changes persist and open, visible homepages update within a minute. The player also links directly to Channel 26 if playback is unavailable in the embed.
+
+- **Automatic** invites visitors to enter while the form is available. After closing, it switches to **Hot Spot check-in**.
+- **Hot Spot check-in** takes guests to group pass and arrival instructions. **Where to watch** goes to public viewing and **Getting here** goes to the map and venue details.
+- Each explicit choice replaces the form with pass instructions. Hiding the form leaves the registration setting unchanged. Use **Registration** to close entries. No display change can reopen a locked drawing, change a result, send an email or open the volunteer door.
 
 There is no reset/reroll endpoint. Do not delete the preview or change database rows to get a different outcome. If an operational issue arises after preparation, preserve the fixed order and seek an explicit organizer decision before changing its treatment.
 

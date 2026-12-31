@@ -59,7 +59,9 @@ export function setupTurnstile(form, action) {
       config ||= await request('/api/config');
       if (!config.turnstileSiteKey) throw new Error('Security verification is unavailable. Please retry in a moment.');
       sitekey = config.turnstileSiteKey;
-      api = await loadScript(); active = true;
+      api = await loadScript();
+      if (!form.isConnected) return;
+      active = true;
       render();
     } catch (error) { active = false; say(error.message, 'error'); }
     finally { starting = false; }
@@ -68,9 +70,18 @@ export function setupTurnstile(form, action) {
     pending();
     if (widget !== undefined) { try { api.reset(widget); } catch { failed(); } }
   }
+  function stop() {
+    active = false;
+    observer.disconnect();
+    if (widget !== undefined) {
+      try { api.remove(widget); } catch { container.replaceChildren(); }
+    }
+    widget = undefined;
+    token = '';
+  }
   retry.addEventListener('click', () => { if (widget !== undefined) reset(); else start(); });
   return {
-    start, reset,
+    start, reset, stop,
     token() {
       if (token && api.isExpired(widget)) pending();
       if (!token) {

@@ -20,7 +20,11 @@ form_script: /assets/js/entry.js
     <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span>{{ e.hero.eyebrow }}</p>
     <h1 id="hero-title" tabindex="-1">{{ e.hero.line_one }}<br><span>{{ e.hero.line_two }}</span></h1>
     <p class="hero__intro">{{ e.hero.description }}</p>
-    <div class="hero__actions"><a class="button button--drawing" href="#hot-spot">{{ e.hero.primary_label }} <span aria-hidden="true">↗</span></a></div>
+    <div class="hero__actions">
+      <a class="button button--drawing" href="#arrival" data-home-button="{{ e.hero.buttons | jsonify | escape }}" data-drawing-label="{{ e.hero.primary_label | escape }}">
+        <span data-button-label>{{ e.hero.buttons.arrival }}</span> <span aria-hidden="true">↗</span>
+      </a>
+    </div>
     <div class="hero__details"><span>{{ e.date_short }}<strong>{{ e.time_label }}</strong></span><span>{{ e.venue }}<strong>Nob Hill · Albuquerque</strong></span></div>
   </div>
   <div class="hero__art">
@@ -37,8 +41,27 @@ form_script: /assets/js/entry.js
 
 <section class="hot-spot" id="hot-spot" aria-labelledby="hot-spot-title">
   <div class="wrap hot-spot__inner">
-    <div class="hot-spot__copy"><p class="eyebrow">Free drawing for admission</p><h2 id="hot-spot-title">{{ e.access.name }}</h2><p class="lead">{{ e.access.description }}</p>{% include hot-spot-hours.html %}</div>
-    <aside class="access-pass entry-card" aria-labelledby="pass-title"><h3 id="pass-title">{{ e.access.form_title }}</h3><p>{{ e.access.group_note }}</p><div class="access-pass__tear" aria-hidden="true"></div><p class="access-status"><span class="status-dot" aria-hidden="true"></span>{{ e.access.status }}</p><p class="access-pass__notice">{{ e.access.notice }}</p>{% include entry-form.html %}</aside>
+    <div class="hot-spot__copy"><p class="eyebrow">{{ e.access.eyebrow }}</p><h2 id="hot-spot-title">{{ e.access.name }}</h2><p class="lead">{{ e.access.description }}</p>{% include hot-spot-hours.html %}</div>
+    {% assign arrival = e.access.arrival %}
+    <aside class="access-pass entry-card" id="arrival" aria-labelledby="pass-title" tabindex="-1">
+      <h3 id="pass-title" data-drawing-title="{{ e.access.form_title | escape }}" data-arrival-title="{{ arrival.title | escape }}">{{ arrival.title }}</h3>
+      <div data-entry-intro hidden>
+        <p>{{ e.access.group_note }}</p>
+        <div class="access-pass__tear" aria-hidden="true"></div>
+        <p class="access-status"><span class="status-dot" aria-hidden="true"></span>{{ e.access.status }}</p>
+        <p class="access-pass__notice">{{ e.access.notice }}</p>
+      </div>
+      <p class="form-status" data-registration-status data-result="{{ arrival.result | escape }}" role="status"></p>
+      <template data-entry-template>{% include entry-form.html %}</template>
+      <div data-arrival-details>
+        <p>{{ arrival.group }}</p>
+        <div class="access-pass__tear" aria-hidden="true"></div>
+        <p><strong>Selected?</strong> {{ arrival.selected }}</p>
+        <p><strong>On the waitlist?</strong> {{ arrival.waitlisted }}</p>
+        <p class="access-pass__notice">{{ arrival.recovery }}</p>
+      </div>
+      <a class="button button--dark" data-group-link href="{{ '/entry/' | relative_url }}">{{ arrival.link }} <span aria-hidden="true">↗</span></a>
+    </aside>
   </div>
 </section>
 {% if e.film.youtube_id != empty %}

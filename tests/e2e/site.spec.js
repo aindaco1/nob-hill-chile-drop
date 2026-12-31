@@ -9,6 +9,14 @@ const entryFormVersion='group-location-2026-11-04';
 const publicPages=['./','chile/','partners/','drawing-rules/','hot-spot-rules/','privacy/'];
 const location={city:'Albuquerque',stateProvince:'NM',country:'USA'};
 async function fillLocation(page){for(const [name,value] of Object.entries(location))await page.locator(`[name=${name}]`).fill(value);}
+async function expectWholeWords(locator) {
+  const label = await locator.evaluate(element => {
+    const range = document.createRange();
+    range.selectNodeContents(element.firstChild);
+    return {lines:range.getClientRects().length, words:range.toString().trim().split(/\s+/).length};
+  });
+  expect(label.lines, locator + ' should wrap on whole words').toBeLessThanOrEqual(label.words);
+}
 const api='https://nob-hill-chile-drop-api.jogo.workers.dev';
 const headers={'access-control-allow-origin':'http://127.0.0.1:4173','access-control-allow-headers':'Content-Type, Authorization','access-control-allow-methods':'GET, POST, PATCH, DELETE, OPTIONS'};
 // Keep the third-party map out of CI; actual tiles/controls are checked visually at release.
@@ -202,7 +210,62 @@ test('publication shows a private result notice even if an older API sends count
     const notice = page.locator('[data-registration-status]');
     await expect(notice).toContainText(/check your email/i);
     await expect(notice).not.toContainText(/\d/);
-    await expect(page.locator('[data-entry-form]')).toBeHidden();
+    await expect(page.locator('[data-entry-form]')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Hot Spot check-in' })).toHaveAttribute('href', '#arrival');
+    await expect(page.locator('[data-group-link]')).toHaveAttribute('href', '/entry/');
+    expect(await page.locator('main').innerText()).not.toMatch(/enter the (free )?drawing|we.ll announce the drawing/i);
+    expect(await page.evaluate(() => Boolean(window.turnstile))).toBe(false);
+  }
+});
+test('button changes remove the registration form, keep focus and restore the same fields only while open', async ({page}) => {
+  const config = { registrationOpen: true, heroCta: 'auto' };
+  await page.clock.install();
+  await mock(page, () => config);
+  await page.goto('./');
+  const button = page.locator('[data-home-button]');
+  const name = page.locator('#entry-name');
+  await expect(page.locator('[data-turnstile-status]')).toContainText('complete');
+  await name.fill('Sample Guest');
+  config.heroCta = 'watch';
+  await page.clock.fastForward(60_000);
+  await expect(button).toHaveAttribute('href', '#watch');
+  await expect(page.locator('#arrival')).toBeFocused();
+  await expect(page.locator('[data-entry-form]')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__turnstileTest.widgets.size)).toBe(0);
+  config.heroCta = 'auto';
+  await page.clock.fastForward(60_000);
+  await expect(name).toHaveValue('Sample Guest');
+  await expect(page.locator('[data-turnstile-status]')).toContainText('complete');
+  config.locked = true;
+  config.resultsPublished = true;
+  await page.clock.fastForward(60_000);
+  await expect(button).toHaveAttribute('href', '#arrival');
+  await expect(name).toHaveCount(0);
+  await expect(page.locator('[data-registration-status]')).toContainText(/check your email/i);
+});
+test('guest check-in link and group recovery work on small phones and desktop', async ({page}) => {
+  await mock(page, () => ({ registrationOpen: false, locked: true, resultsPublished: true, heroCta: 'auto' }));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [width,height] of [[1440,900],[375,667],[320,568]]) {
+    await page.setViewportSize({width,height});
+    await page.goto('./');
+    await expect(page.locator('[data-registration-status]')).toContainText(/check your email/i);
+    await waitForStableRendering(page);
+    const hero = await page.locator('.hero').boundingBox();
+    expect(hero.y + hero.height).toBeLessThanOrEqual(height + 1);
+    const button = page.getByRole('link', {name:'Hot Spot check-in'});
+    await button.focus(); await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#arrival$/);
+    await expect(page.locator('#pass-title')).toBeInViewport();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('[data-group-link]')).toBeFocused();
+    await applyTextScale(page,200);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await expectWholeWords(page.locator('#pass-title'));
+    await expectWholeWords(page.locator('[data-group-link]'));
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/entry\/$/);
+    await expect(page.locator('[data-entry-link]')).toBeVisible();
   }
 });
 test('closed entry and network failure never show a false confirmation',async({page})=>{
@@ -251,7 +314,11 @@ test('countdown stops at zero after Mountain Time midnight',async({page})=>{
   await mock(page);await page.clock.install({time:new Date('2027-01-01T07:00:01Z')});await page.goto('./');await expect(page.locator('#countdown-title')).toHaveText('Happy New Year, Albuquerque!');await expect(page.locator('[data-time=days]')).toHaveText('00');await expect(page.locator('[data-time=seconds]')).toHaveText('00');
 });
 test('event, calendar and FAQ remain useful without JavaScript',async({browser,baseURL})=>{
-  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:375,height:812}});const page=await context.newPage();await page.goto(baseURL);await expect(page.locator('h1')).toBeVisible();await expect(page.locator('#mobile-nav')).toBeVisible();await page.locator('summary').filter({hasText:'When does the chile drop?'}).click();await expect(page.locator('details[open]')).toContainText('January 1, 2027');await context.close();
+  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:375,height:812}});const page=await context.newPage();await page.goto(baseURL);await expect(page.locator('h1')).toBeVisible();await expect(page.locator('#mobile-nav')).toBeVisible();
+  await expect(page.locator('[data-home-button]')).toHaveAttribute('href','#arrival');
+  await expect(page.locator('[data-arrival-details]')).toBeVisible();
+  await expect(page.locator('[data-entry-form]')).toHaveCount(0);
+  await page.locator('summary').filter({hasText:'When does the chile drop?'}).click();await expect(page.locator('details[open]')).toContainText('January 1, 2027');await context.close();
 });
 test('verification clears link token and loads only the scoped group',async({page})=>{
   const entry={name:'Sample Guest',email:'guest@example.com',groupSize:3,status:'entered',canEdit:true,requiredMediaConsentVersion:'hot-spot-media-2026-11-04',requiredEntryFormVersion:entryFormVersion,maxGroupSize:8,...location};
@@ -419,11 +486,7 @@ test('compact drawing field pairs wrap on narrow cards and enlarged text with ke
       expect(first.height).toBeGreaterThanOrEqual(48);expect(second.height).toBeGreaterThanOrEqual(48);
     }
     await applyTextScale(page,200);
-    const label=await form.locator('button[type=submit]').evaluate(button=>{
-      const range=document.createRange();range.selectNodeContents(button.firstChild);
-      return {lines:range.getClientRects().length,words:range.toString().trim().split(/\s+/).length};
-    });
-    expect(label.lines,'drawing button should wrap at whole words').toBeLessThanOrEqual(label.words);
+    await expectWholeWords(form.locator('button[type=submit]'));
     for(const [a,b] of [['email','groupSize'],['city','stateProvince']]){
       const first=await form.locator(`[name=${a}]`).boundingBox(),second=await form.locator(`[name=${b}]`).boundingBox();expect(second.y).toBeGreaterThan(first.y+first.height);
     }

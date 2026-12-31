@@ -153,6 +153,7 @@ Keep public pages crawlable and private pages `noindex`/outside the sitemap. Val
 | Entry fields and group-size limit | `_data/event.yml` `entry_form`, shared location include, entry/edit forms and scripts, Worker validation/status/admin/export/erasure, additive migration, API/Drawing/Privacy guides. Keep form version and max size aligned in YAML and Worker. Test required location, 1–8 boundaries, migration preservation, safe CSV and erasure. |
 | Hot Spot rules and recording consent | `hot-spot-rules.html`, `_data/event.yml` `media_consent`, shared checkbox include, Worker consent versions, API/Drawing/Privacy guides. Version material notice changes in YAML and Worker together. Do not backfill existing entrants' consent. |
 | Homepage Channel 26 stream | `_data/event.yml` `stream`, `assets/js/hero-media.js`, public config refresh in `entry.js`, separate admin display form and Worker endpoint. Exercise animation → stream → animation, config outages and drawing-locked saves with mocked APIs/player. |
+| Homepage button | `_data/event.yml` supplies the button labels and guest directions. The keys in `hero.buttons` match section IDs in `index.html` and allowed choices in the [display API](API.md#organizer-routes). Check the static fallback, live updates, keyboard focus and form removal with the isolated browser tests. |
 | CSS/JS release | Bump `_config.yml` `asset_version` when needed to invalidate cached assets |
 | Domain/API origin | Follow the coordinated cutover checklist in Operations |
 

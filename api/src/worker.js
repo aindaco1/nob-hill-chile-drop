@@ -24,7 +24,8 @@ const adminAccess = createAdminAccess({ bodyOf, normalizedEmail, audit });
 
 function fail(message, status = 400, code = 'invalid_request') { throw new RequestValidationError(message, code, status); }
 function settingsView(row, env) {
-  return { registrationOpen: row.registration_open === 1 && mailReady(env), capacity: row.capacity, locked: Boolean(row.locked), revision: row.revision, heroMedia: row.hero_media || 'animation' };
+  return { registrationOpen: row.registration_open === 1 && mailReady(env), capacity: row.capacity, locked: Boolean(row.locked),
+    revision: row.revision, heroMedia: row.hero_media || 'animation', heroCta: row.hero_cta || 'auto' };
 }
 async function settings(env) {
   return env.DB.prepare('SELECT *, EXISTS(SELECT 1 FROM draw_preview) AS locked FROM settings WHERE id=1').first();
@@ -245,11 +246,15 @@ async function updateSettings(request, env, actor, now) {
 }
 async function updateDisplay(request, env, actor, now) {
   const body = await bodyOf(request);
-  if (!['animation', 'channel26'].includes(body.heroMedia) || Object.keys(body).some(key => key !== 'heroMedia')) fail('Choose the chile animation or Channel 26 stream.');
-  // Do not touch registration, capacity or revision: a prepared drawing stays valid.
+  const keys = Object.keys(body);
+  if (!keys.length || keys.some(key => !['heroMedia', 'heroCta'].includes(key))) fail('Choose a homepage display setting.');
+  if ('heroMedia' in body && !['animation', 'channel26'].includes(body.heroMedia)) fail('Choose the chile animation or Channel 26 stream.');
+  if ('heroCta' in body && !['auto', 'arrival', 'watch', 'visit'].includes(body.heroCta)) fail('Choose a homepage button.');
+  // A partial save must preserve the other display choice, including from older clients.
   await env.DB.batch([
-    env.DB.prepare('UPDATE settings SET hero_media=? WHERE id=1').bind(body.heroMedia),
-    audit(env, 'display_updated', actor, now, { heroMedia: body.heroMedia })
+    env.DB.prepare('UPDATE settings SET hero_media=COALESCE(?,hero_media),hero_cta=COALESCE(?,hero_cta) WHERE id=1')
+      .bind(body.heroMedia ?? null, body.heroCta ?? null),
+    audit(env, 'display_updated', actor, now, body)
   ]);
   return { settings: settingsView(await settings(env), env) };
 }
